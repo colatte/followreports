@@ -61,8 +61,12 @@ struct OverviewView: View {
 
     private var changes: some View {
         Card(title: Text(.overviewChangesPeriod)) {
-            row(.lost, isLead: true)
-            row(.gained)
+            VStack(spacing: 0) {
+                row(.lost, isLead: true)
+                Divider()
+                row(.gained)
+            }
+            .padding(.vertical, -GroupRow.inset)
             if archive.changes.isEmpty {
                 Text(.activityEmptyDetail).font(.footnote).foregroundStyle(.secondary)
             }
@@ -71,9 +75,14 @@ struct OverviewView: View {
 
     private var people: some View {
         Card(title: Text(.overviewPeople)) {
-            row(.notFollowingBack)
-            row(.notFollowedBack)
-            row(.mutuals)
+            VStack(spacing: 0) {
+                row(.notFollowingBack)
+                Divider()
+                row(.notFollowedBack)
+                Divider()
+                row(.mutuals)
+            }
+            .padding(.vertical, -GroupRow.inset)
         }
     }
 
@@ -115,6 +124,8 @@ private struct AccountTitle: View {
 }
 
 private struct GroupRow: View {
+    /// Inside the row, so a tap answers all the way to the line.
+    static let inset: CGFloat = 12
     @Environment(\.dynamicTypeSize) private var typeSize
     let group: PeopleGroup
     let profiles: [Profile]
@@ -134,7 +145,12 @@ private struct GroupRow: View {
             if !typeSize.isAccessibilitySize {
                 FacePile(profiles: profiles, size: isLead ? 60 : 46, change: group.change)
             }
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
+        .padding(.vertical, Self.inset)
         .animation(.smooth, value: profiles)
         .accessibilityElement(children: .combine)
     }

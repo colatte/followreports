@@ -15,7 +15,7 @@ struct Card<Content: View>: View {
     }
 }
 
-/// Rows have no arrow or outline, so the press itself has to answer.
+/// Most of what it dresses has no arrow or outline, so the press itself has to answer.
 struct PressableStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
