@@ -25,8 +25,7 @@ enum InstagramTranslation {
                     username: user.username,
                     fullName: user.fullName ?? "",
                     avatarURL: user.profilePicUrl.flatMap(URL.init(string:)),
-                    isVerified: user.isVerified ?? false,
-                    isPrivate: user.isPrivate ?? false
+                    isVerified: user.isVerified ?? false
                 )
             },
             nextCursor: cursor?.isEmpty == true ? nil : cursor
@@ -86,7 +85,6 @@ private struct PagePayload: Decodable {
         let fullName: String?
         let profilePicUrl: String?
         let isVerified: Bool?
-        let isPrivate: Bool?
     }
 
     let users: [User]

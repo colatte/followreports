@@ -1,13 +1,11 @@
 import SwiftUI
 
-enum PeopleGroup: Hashable, Identifiable {
+enum PeopleGroup: Hashable {
     case lost
     case gained
     case notFollowingBack
     case notFollowedBack
     case mutuals
-
-    var id: Self { self }
 
     var title: LocalizedStringResource {
         switch self {

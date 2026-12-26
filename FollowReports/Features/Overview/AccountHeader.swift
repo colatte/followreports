@@ -19,32 +19,18 @@ struct AccountHeader: View {
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 16) {
                     AccountPhoto(account: account, pull: pull)
-                    count(account.followerCount, .overviewFollowers)
-                    count(account.followingCount, .overviewFollowing)
+                    CountLabel(value: account.followerCount, title: .overviewFollowers)
+                    CountLabel(value: account.followingCount, title: .overviewFollowing)
                 }
             } else {
                 HStack(spacing: 0) {
-                    count(account.followerCount, .overviewFollowers)
+                    CountLabel(value: account.followerCount, title: .overviewFollowers)
                     AccountPhoto(account: account, pull: pull)
-                    count(account.followingCount, .overviewFollowing)
+                    CountLabel(value: account.followingCount, title: .overviewFollowing)
                 }
             }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private func count(_ value: Int, _ title: LocalizedStringResource) -> some View {
-        VStack(spacing: 0) {
-            Text(value, format: .number)
-                .font(.title.bold().monospacedDigit())
-                .contentTransition(.numericText(value: Double(value)))
-            Text(title).font(.footnote).foregroundStyle(.secondary)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .frame(maxWidth: .infinity)
-        .animation(.smooth, value: value)
-        .accessibilityElement(children: .combine)
     }
 }
 

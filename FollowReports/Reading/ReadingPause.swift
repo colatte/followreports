@@ -1,6 +1,6 @@
 import Foundation
 
-/// Keeps the app from asking again right after Instagram turned a reading down.
+/// Keeps the app from asking again right after a reading that led nowhere.
 /// Stored apart from the lists and says nothing about the account.
 struct ReadingPause: Hashable, Codable, Sendable {
     /// A choice, not a figure from Instagram, which does not say how long.
@@ -10,14 +10,15 @@ struct ReadingPause: Hashable, Codable, Sendable {
     let end: Date
 
     /// `nil` when the failure does not call for one: offline or signed out, the
-    /// next opening may well work.
+    /// next opening may well work, and an unreadable file asks nothing of Instagram.
     init?(after failure: ReadingFailure, now: Date = .now) {
         switch failure {
         case .reading(.instagram(.rateLimited)), .reading(.instagram(.verificationRequired)),
-            .reading(.instagram(.unexpectedResponse)), .reading(.incomplete):
+            .reading(.instagram(.unexpectedResponse)), .reading(.incomplete), .storage:
             self.failure = failure
             end = now.addingTimeInterval(Self.length)
-        case .reading(.instagram(.signedOut)), .reading(.instagram(.unreachable)), .reading(.cancelled), .storage:
+        case .reading(.instagram(.signedOut)), .reading(.instagram(.unreachable)), .reading(.cancelled),
+            .unreadableArchive:
             return nil
         }
     }

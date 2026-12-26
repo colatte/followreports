@@ -20,6 +20,7 @@ extension ReadingFailure {
         case .reading(.incomplete(_, let read, let expected)):
             .failureIncompleteDetail(read: read, expected: expected)
         case .storage: .failureStorageDetail
+        case .unreadableArchive: .failureUnreadableDetail
         }
     }
 
@@ -39,6 +40,7 @@ extension ReadingFailure {
 /// Nothing has been saved yet, so the words cannot speak of an update.
 struct FirstReadingFailureView: View {
     @Environment(AppModel.self) private var model
+    @State private var isConfirmingStartOver = false
     let failure: ReadingFailure
 
     var body: some View {
@@ -56,6 +58,7 @@ struct FirstReadingFailureView: View {
                 .tint(Color(.brand))
                 .controlSize(.large)
                 .multilineTextAlignment(.center)
+            if failure == .unreadableArchive { startOver }
             // Settings is out of reach here; without this there is no way out of the account.
             Button(.commonAnotherAccount) { Task { await model.useAnotherAccount() } }
         }
@@ -63,6 +66,19 @@ struct FirstReadingFailureView: View {
 }
 
 extension FirstReadingFailureView {
+    private var startOver: some View {
+        Button(.commonStartOver, role: .destructive) { isConfirmingStartOver = true }
+            .confirmationDialog(
+                Text(.commonStartOver),
+                isPresented: $isConfirmingStartOver,
+                titleVisibility: .hidden
+            ) {
+                Button(.commonStartOver, role: .destructive) { Task { await model.startOver() } }
+            } message: {
+                Text(.failureUnreadableStartOver)
+            }
+    }
+
     private var detail: LocalizedStringResource {
         if case .reading(.incomplete(_, let read, let expected)) = failure {
             return .failureFirstIncomplete(read: read, expected: expected)

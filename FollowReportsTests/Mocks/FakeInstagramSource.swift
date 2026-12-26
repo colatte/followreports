@@ -52,15 +52,20 @@ actor FakeArchiveStore: ArchiveStore {
     struct Failure: Error {}
 
     var archive: AccountArchive?
+    var failsToLoad = false
     var failsToSave = false
     var failsToDelete = false
 
     init(archive: AccountArchive? = nil) { self.archive = archive }
 
+    func set(failsToLoad: Bool) { self.failsToLoad = failsToLoad }
     func set(failsToSave: Bool) { self.failsToSave = failsToSave }
     func set(failsToDelete: Bool) { self.failsToDelete = failsToDelete }
 
-    func load(accountID: String) -> AccountArchive? { archive }
+    func load(accountID: String) throws -> AccountArchive? {
+        if failsToLoad { throw Failure() }
+        return archive
+    }
 
     func save(_ archive: AccountArchive) throws {
         if failsToSave { throw Failure() }
@@ -80,8 +85,7 @@ extension Profile {
             username: username ?? "user\(id)",
             fullName: "User \(id)",
             avatarURL: nil,
-            isVerified: false,
-            isPrivate: false
+            isVerified: false
         )
     }
 }

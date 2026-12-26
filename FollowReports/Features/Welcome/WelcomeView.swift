@@ -118,9 +118,9 @@ private struct WelcomePreview: View {
     private var account: some View {
         VStack(spacing: 10) {
             HStack(spacing: 0) {
-                count(240 + step % 2, .overviewFollowers)
+                CountLabel(value: 240 + step % 2, title: .overviewFollowers)
                 portrait("cafe.aurora", size: 100)
-                count(180, .overviewFollowing)
+                CountLabel(value: 180, title: .overviewFollowing)
             }
             Text(verbatim: "cafe.aurora").font(.headline)
         }
@@ -128,18 +128,6 @@ private struct WelcomePreview: View {
         .padding(.bottom, 70)
         .background { panel(Color(.secondarySystemGroupedBackground), radius: 30) }
         .padding(.horizontal, 14)
-    }
-
-    private func count(_ value: Int, _ title: LocalizedStringResource) -> some View {
-        VStack(spacing: 0) {
-            Text(value, format: .number)
-                .font(.title.bold().monospacedDigit())
-                .contentTransition(.numericText(value: Double(value)))
-            Text(title).font(.footnote).foregroundStyle(.secondary)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .frame(maxWidth: .infinity)
     }
 
     private func row(_ username: String, _ kind: FollowerChange.Kind) -> some View {

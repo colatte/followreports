@@ -124,6 +124,57 @@ import Testing
         #expect(model.archive == nil)
     }
 
+    @Test func tryingAgainNeverReplacesAHistoryThatDidNotOpen() async {
+        var saved = AccountArchive(account: .fixture(), firstReading: .fixture(followers: 0..<4))
+        saved.record(.fixture(followers: 1..<4), for: .fixture())
+        let store = FakeArchiveStore(archive: saved)
+        await store.set(failsToLoad: true)
+        let source = source(1..<4)
+        let model = model(source, store)
+        await model.resume()
+        await model.refresh()
+        #expect(model.reading == .failed(.unreadableArchive))
+        #expect(await source.pageRequests == 0)
+        #expect(await store.archive == saved)
+
+        await store.set(failsToLoad: false)
+        await model.refresh()
+        #expect(model.reading == .idle)
+        #expect(await store.archive?.changes == saved.changes)
+    }
+
+    @Test func startingOverReplacesTheHistoryOnlyAfterAWholeReading() async {
+        let saved = AccountArchive(account: .fixture(), firstReading: .fixture(followers: 0..<4))
+        let store = FakeArchiveStore(archive: saved)
+        await store.set(failsToLoad: true)
+        let source = source(1..<4)
+        await source.set(failure: .unreachable)
+        let model = model(source, store)
+        await model.resume()
+        await model.startOver()
+        #expect(await store.archive == saved)
+
+        await source.set(failure: nil)
+        await model.resume()
+        await model.startOver()
+        #expect(model.reading == .idle)
+        #expect(await store.archive?.latest.followers.count == 3)
+    }
+
+    @Test func unsavedReadingIsNotRepeatedOnEveryReturn() async {
+        let store = FakeArchiveStore()
+        await store.set(failsToSave: true)
+        let source = source(0..<3)
+        let model = model(source, store)
+        for _ in 0..<3 { await model.resume() }
+        #expect(await source.pageRequests == 2)
+        #expect(model.pausedUntil == nil)
+
+        await store.set(failsToSave: false)
+        await model.refresh()
+        #expect(model.archive != nil)
+    }
+
     @Test func signOutDeletesEverything() async throws {
         let source = source(0..<3)
         let store = FakeArchiveStore()

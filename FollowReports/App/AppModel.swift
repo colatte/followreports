@@ -61,14 +61,7 @@ final class AppModel {
             return
         }
         if archive?.account.id != accountID {
-            do {
-                archive = try await store.load(accountID: accountID)
-            } catch {
-                archive = nil
-                phase = .signedIn(accountID: accountID)
-                reading = .failed(.storage)
-                return
-            }
+            guard await load(accountID: accountID) else { return }
         }
         phase = .signedIn(accountID: accountID)
         guard isStale || reading != .idle else { return }
@@ -83,6 +76,14 @@ final class AppModel {
     func refresh() async {
         if let readingTask { return await readingTask.value }
         guard case .signedIn(let accountID) = phase else { return }
+        // Reading now would save a first reading over a history that is still there.
+        if reading == .failed(.unreadableArchive) {
+            guard await load(accountID: accountID) else { return }
+            guard isStale else {
+                reading = .idle
+                return
+            }
+        }
         if let pause = pauses.active(), pause.isForEveryone {
             hold(pause)
             return
@@ -93,6 +94,14 @@ final class AppModel {
         readingTask = task
         await task.value
         readingTask = nil
+    }
+
+    /// Gives up on a file that will not open. It is replaced only once a new
+    /// reading is whole, so the person must have agreed to lose it.
+    func startOver() async {
+        guard reading == .failed(.unreadableArchive) else { return }
+        reading = .idle
+        await refresh()
     }
 
     /// Signs out and deletes what was saved, for every account.
@@ -123,11 +132,33 @@ final class AppModel {
 
     private func leaveAccount() async {
         await source.signOut()
+        Avatar.forgetPhotos()
         if pauses.active()?.isForEveryone == false { pauses.save(nil) }
         archive = nil
         reading = .idle
         pausedUntil = nil
         phase = .signedOut
+    }
+
+    private func load(accountID: String) async -> Bool {
+        do {
+            archive = try await store.load(accountID: accountID)
+            return true
+        } catch {
+            archive = nil
+            phase = .signedIn(accountID: accountID)
+            reading = .failed(.unreadableArchive)
+            return false
+        }
+    }
+
+    private func fail(_ failure: ReadingFailure) {
+        if let pause = ReadingPause(after: failure) {
+            pauses.save(pause)
+            hold(pause)
+        } else {
+            reading = .failed(failure)
+        }
     }
 
     private func hold(_ pause: ReadingPause) {
@@ -151,7 +182,7 @@ final class AppModel {
             do {
                 try await store.save(updated)
             } catch {
-                reading = .failed(.storage)
+                fail(.storage)
                 return
             }
             archive = updated
@@ -162,18 +193,15 @@ final class AppModel {
                 reading = .idle
                 return
             }
-            let failure = ReadingFailure.reading(error)
-            if let pause = ReadingPause(after: failure) {
-                pauses.save(pause)
-                hold(pause)
-            } else {
-                reading = .failed(failure)
-            }
+            fail(.reading(error))
         }
     }
 }
 
 enum ReadingFailure: Hashable, Codable, Sendable {
     case reading(ReadingError)
+    /// The lists were read but could not be saved.
     case storage
+    /// What was saved earlier is there but does not open.
+    case unreadableArchive
 }

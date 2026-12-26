@@ -20,7 +20,7 @@ import Testing
 
     @Test func readsAPageWithNumericIdsAndCursor() throws {
         let body = """
-            {"users":[{"pk":12,"username":"ana","full_name":"Ana","is_verified":true,"is_private":false,
+            {"users":[{"pk":12,"username":"ana","full_name":"Ana","is_verified":true,
             "profile_pic_url":"https://example.com/a.jpg"},{"pk":"34","username":"bia"}],"next_max_id":50}
             """
         let page = try InstagramTranslation.page(from: InstagramResponse(status: 200, body: body))

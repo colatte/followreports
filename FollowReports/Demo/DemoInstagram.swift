@@ -22,8 +22,7 @@
                     username: index < names.count ? handle : "\(handle)\(index)",
                     fullName: name,
                     avatarURL: Bundle.main.url(forResource: handle, withExtension: "jpg"),
-                    isVerified: index % 9 == 0,
-                    isPrivate: index % 4 == 0
+                    isVerified: index % 9 == 0
                 )
             }
         }
@@ -85,7 +84,10 @@
 
         init(archive: AccountArchive?) { self.archive = archive }
 
-        func load(accountID: String) -> AccountArchive? { archive }
+        func load(accountID: String) throws -> AccountArchive? {
+            if UserDefaults.standard.string(forKey: "fail") == "unreadable" { throw CocoaError(.fileReadCorruptFile) }
+            return archive
+        }
         func save(_ archive: AccountArchive) { self.archive = archive }
         func deleteAll() { archive = nil }
     }

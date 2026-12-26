@@ -1,6 +1,6 @@
 import Foundation
 
-struct Account: Identifiable, Hashable, Codable, Sendable {
+struct Account: Hashable, Codable, Sendable {
     let id: String
     let username: String
     let fullName: String

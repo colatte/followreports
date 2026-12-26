@@ -194,13 +194,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There was a problem with the data saved on this iPhone."
+            "value": "Your lists couldn’t be saved. Check the free space on this iPhone, then try again."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ocorreu um problema com os dados salvos neste iPhone."
+            "value": "Não foi possível salvar suas listas. Verifique o espaço livre neste iPhone e tente novamente."
           }
         }
       }
@@ -1463,6 +1463,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não segue de volta"
+          }
+        }
+      }
+    },
+    "common.startOver": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Over"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar do Zero"
+          }
+        }
+      }
+    },
+    "failure.unreadable.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your saved history is still on this iPhone, but it couldn’t be opened."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu histórico continua salvo neste iPhone, mas não foi possível abri-lo."
+          }
+        }
+      }
+    },
+    "failure.unreadable.startOver": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your saved history will be replaced with your current lists. This action can’t be undone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu histórico salvo será substituído pelas suas listas atuais. Esta ação não poderá ser desfeita."
           }
         }
       }

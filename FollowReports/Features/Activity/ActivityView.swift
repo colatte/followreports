@@ -63,15 +63,7 @@ private struct DayCard: View {
                 )
             }
             if day.lost.count > Self.visibleLosses {
-                NavigationLink {
-                    list(.lost, day.lost)
-                } label: {
-                    Text(.activitySeeAll(count: day.lost.count))
-                        .font(.callout.weight(.semibold))
-                        .foregroundStyle(.tint)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(PressableStyle())
+                SeeAllLink(count: day.lost.count) { list(.lost, day.lost) }
             }
         }
     }
@@ -82,6 +74,23 @@ private struct DayCard: View {
 
     private func list(_ group: PeopleGroup, _ profiles: [Profile]) -> some View {
         PeopleListView(title: Text(group.title), symbol: group.symbol, profiles: profiles, period: day.title)
+    }
+}
+
+private struct SeeAllLink<Destination: View>: View {
+    let count: Int
+    @ViewBuilder let destination: Destination
+
+    var body: some View {
+        NavigationLink {
+            destination
+        } label: {
+            Text(.activitySeeAll(count: count))
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(.tint)
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(PressableStyle())
     }
 }
 
@@ -99,11 +108,7 @@ private struct ArrivalStrip<Destination: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(profiles.prefix(shown)) { ProfileRow(profile: $0) }
                 if shown < profiles.count {
-                    NavigationLink {
-                        destination
-                    } label: {
-                        Text(.activitySeeAll(count: profiles.count)).font(.callout.weight(.semibold))
-                    }
+                    SeeAllLink(count: profiles.count) { destination }
                 }
             }
         } else {

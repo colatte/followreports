@@ -6,7 +6,6 @@ struct Profile: Identifiable, Hashable, Codable, Sendable {
     let fullName: String
     let avatarURL: URL?
     let isVerified: Bool
-    let isPrivate: Bool
 }
 
 extension Profile {

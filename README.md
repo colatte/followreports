@@ -25,7 +25,7 @@ xcrun swift-format lint -s -r -p FollowReports FollowReportsTests
 
 Launch a Debug build with `-demo` to see it with made-up people, and
 add `-first` to start from the first reading. `-fail` followed by `signedOut`,
-`verification`, `rateLimited`, `offline`, `unexpected` or `incomplete` shows that
+`verification`, `rateLimited`, `offline`, `unexpected`, `incomplete` or `unreadable` shows that
 failure. The unit tests also run on made-up people, never on a signed-in account.
 
 ## How it works
@@ -39,8 +39,9 @@ is missing but Instagram's own count did not drop to match, the app waits for a
 second reading before saying they left.
 
 When Instagram limits access, the app reads nothing for 6 hours, whatever the
-account. After a request for verification or an unexpected answer it stops trying
-by itself for as long, but the person still can. The 6 hours are our choice;
+account. After a request for verification, an unexpected answer, a list that came
+back short or lists it could not save, it stops trying by itself for as long, but
+the person still can. The 6 hours are our choice;
 Instagram does not say how long.
 
 A change is dated by the reading that found it. Instagram does not say when it
