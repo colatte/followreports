@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Cortado
+@testable import FollowReports
 
 @Suite struct InstagramEdgeTests {
     @Test(arguments: [

@@ -30,8 +30,8 @@
 
         static let account = Account(
             id: me,
-            username: "cafe.cortado",
-            fullName: "Café Cortado",
+            username: "cafe.aurora",
+            fullName: "Café Aurora",
             avatarURL: nil,
             followerCount: 240,
             followingCount: 180

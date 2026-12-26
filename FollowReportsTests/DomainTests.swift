@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Cortado
+@testable import FollowReports
 
 @Suite struct DomainTests {
     @Test func splitsPeopleByWhoFollowsWhom() {

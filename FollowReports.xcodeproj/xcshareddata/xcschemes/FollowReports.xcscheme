@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "1A0000000000000000000010"
-               BuildableName = "Cortado.app"
-               BlueprintName = "Cortado"
-               ReferencedContainer = "container:Cortado.xcodeproj">
+               BuildableName = "FollowReports.app"
+               BlueprintName = "FollowReports"
+               ReferencedContainer = "container:FollowReports.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -34,9 +34,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "1A0000000000000000000020"
-               BuildableName = "CortadoTests.xctest"
-               BlueprintName = "CortadoTests"
-               ReferencedContainer = "container:Cortado.xcodeproj">
+               BuildableName = "FollowReportsTests.xctest"
+               BlueprintName = "FollowReportsTests"
+               ReferencedContainer = "container:FollowReports.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -56,9 +56,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "1A0000000000000000000010"
-            BuildableName = "Cortado.app"
-            BlueprintName = "Cortado"
-            ReferencedContainer = "container:Cortado.xcodeproj">
+            BuildableName = "FollowReports.app"
+            BlueprintName = "FollowReports"
+            ReferencedContainer = "container:FollowReports.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -73,9 +73,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "1A0000000000000000000010"
-            BuildableName = "Cortado.app"
-            BlueprintName = "Cortado"
-            ReferencedContainer = "container:Cortado.xcodeproj">
+            BuildableName = "FollowReports.app"
+            BlueprintName = "FollowReports"
+            ReferencedContainer = "container:FollowReports.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

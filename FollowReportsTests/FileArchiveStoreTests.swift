@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Cortado
+@testable import FollowReports
 
 @Suite struct FileArchiveStoreTests {
     @Test func savesLoadsStaysOutOfBackupsAndDeletes() async throws {

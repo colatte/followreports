@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct CortadoApp: App {
+struct FollowReportsApp: App {
     @State private var model = AppModel.live()
 
     var body: some Scene {

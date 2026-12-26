@@ -1,6 +1,6 @@
 import Foundation
 
-@testable import Cortado
+@testable import FollowReports
 
 /// Serves scripted pages; an empty script answers with one empty page.
 actor FakeInstagramSource: InstagramSource {

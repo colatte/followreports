@@ -1,7 +1,6 @@
-# Cortado
+# Follow Reports
 
 See who follows and unfollows you on Instagram, on your iPhone and nowhere else.
-"Cortado" is a working name.
 
 - **No server.** Lists and history are kept in a file on the device, encrypted
   while it is locked and left out of backups. Photos are never written to disk.
@@ -17,11 +16,11 @@ it. The app says so before signing in. Not affiliated with Instagram or Meta.
 Needs Xcode 27 and an iOS 26.1 or later simulator. No dependencies.
 
 ```bash
-xcodebuild -project Cortado.xcodeproj -scheme Cortado -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
+xcodebuild -project FollowReports.xcodeproj -scheme FollowReports -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
 
 ```bash
-xcrun swift-format lint -s -r -p Cortado CortadoTests
+xcrun swift-format lint -s -r -p FollowReports FollowReportsTests
 ```
 
 Launch a Debug build with `-demo` to see it with made-up people, and
@@ -49,5 +48,5 @@ happened.
 
 ## License
 
-Cortado is free software under the GNU General Public License v3.0; see
+Follow Reports is free software under the GNU General Public License v3.0; see
 [LICENSE](LICENSE).
