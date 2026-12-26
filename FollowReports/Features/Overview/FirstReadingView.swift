@@ -10,7 +10,7 @@ struct FirstReadingView: View {
             if case .failed(let failure) = model.reading {
                 FirstReadingFailureView(failure: failure)
             } else {
-                VStack(spacing: 44) {
+                VStack(spacing: 32) {
                     ReadingRing(progress: progress, isComplete: isComplete)
                     VStack(spacing: 8) {
                         Group {
@@ -38,7 +38,7 @@ struct FirstReadingView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { WarmBackground() }
+        .background(Color(.systemGroupedBackground))
         .sensoryFeedback(.success, trigger: isComplete) { _, isComplete in isComplete }
         .task(id: isComplete) {
             guard isComplete else { return }
@@ -52,37 +52,49 @@ struct FirstReadingView: View {
     }
 }
 
-/// The count in the middle, the people it is counting around it. At the end
-/// they gather into the checkmark.
+/// The ring around the person's own photo, the count, and the people just read.
 private struct ReadingRing: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var last: ReadingProgress?
     @State private var faces: [Int: Profile] = [:]
+    @State private var changes = 0
     let progress: ReadingProgress?
     let isComplete: Bool
 
-    private static let ringSize: CGFloat = 190
-    private static let orbit: CGFloat = 138
-    private static let faceSizes: [CGFloat] = [48, 36, 44, 34, 46, 38, 42, 34]
+    private static let slots = 7
 
     var body: some View {
-        ZStack {
-            ForEach(Self.faceSizes.indices, id: \.self) { slot in face(in: slot) }
-            ProgressRing(fraction: isComplete ? 1 : last?.fraction ?? 0, lineWidth: 10)
-                .frame(width: Self.ringSize, height: Self.ringSize)
-            if isComplete {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 68, weight: .semibold))
-                    .foregroundStyle(.tint)
-                    .transition(.scale(scale: 0.4).combined(with: .opacity))
-            } else {
-                count.transition(.scale(scale: 0.8).combined(with: .opacity))
+        VStack(spacing: 26) {
+            ZStack {
+                if let account = last?.account {
+                    Avatar(url: account.avatarURL, username: account.username, size: 192)
+                        .transition(.scale(scale: 0.9).combined(with: .opacity))
+                } else {
+                    ProgressView().controlSize(.large)
+                }
+                ProgressRing(fraction: isComplete ? 1 : last?.fraction ?? 0, lineWidth: 10)
             }
+            .frame(width: 236, height: 236)
+            count.frame(height: 84)
+            HStack(spacing: -10) {
+                ForEach(0..<Self.slots, id: \.self) { slot in
+                    ZStack {
+                        if let profile = faces[slot] {
+                            Avatar(url: profile.avatarURL, username: profile.username, size: 48)
+                                .padding(3)
+                                .background(Color(.systemGroupedBackground), in: .circle)
+                                .id(profile.id)
+                                .transition(reduceMotion ? .opacity : .scale(scale: 0.7).combined(with: .opacity))
+                        }
+                    }
+                    .frame(width: 54, height: 54)
+                }
+            }
+            .frame(height: 54)
         }
-        .frame(width: Self.orbit * 2 + 48, height: Self.orbit * 2 + 48)
-        // The ring has a fixed size, so larger text would not fit; the phrase below does grow.
+        // Drawn around fixed sizes, so larger text would not fit; the phrase below does grow.
         .dynamicTypeSize(...DynamicTypeSize.large)
-        .animation(.bouncy(duration: 0.6), value: isComplete)
+        .animation(.smooth, value: last == nil)
         .onChange(of: progress, initial: true) { if let progress { last = progress } }
         .task(id: last?.faces) { await showFaces(last?.faces ?? []) }
         .accessibilityElement(children: .ignore)
@@ -94,44 +106,31 @@ private struct ReadingRing: View {
         if let last {
             VStack(spacing: 0) {
                 CountUp(last.read) { Text($0, format: .number) }
-                    .font(.system(size: 52, weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(.system(size: 56, weight: .bold).monospacedDigit())
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                 Text(last.list == .followers ? .overviewFollowers : .overviewFollowing)
-                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            .frame(width: Self.ringSize - 44)
             // A new list counts from zero again.
             .id(last.list)
             .transition(.opacity)
             .animation(.smooth, value: last.list)
         } else {
-            ProgressView().controlSize(.large)
+            Color.clear
         }
     }
 
-    private func face(in slot: Int) -> some View {
-        let angle = Angle.degrees(Double(slot) / Double(Self.faceSizes.count) * 360 - 70)
-        let distance = isComplete && !reduceMotion ? 0 : Self.orbit
-        return ZStack {
-            if let profile = faces[slot] {
-                Avatar(url: profile.avatarURL, username: profile.username, size: Self.faceSizes[slot])
-                    .id(profile.id)
-                    .transition(reduceMotion ? .opacity : .scale(scale: 0.3).combined(with: .opacity))
-            }
-        }
-        .scaleEffect(isComplete ? 0.3 : 1)
-        .opacity(isComplete ? 0 : 1)
-        .offset(x: cos(angle.radians) * distance, y: sin(angle.radians) * distance)
-    }
-
-    /// One at a time around the ring, spread over the wait for the next page.
+    /// Each face stays in its place, shrinks a little as it fades, and the next one grows there, one at a time.
     private func showFaces(_ profiles: [Profile]) async {
-        // Every third slot: neighbours never change back to back.
-        for (index, profile) in profiles.prefix(Self.faceSizes.count).enumerated() {
-            withAnimation(.bouncy(duration: 0.5)) { faces[index * 3 % Self.faceSizes.count] = profile }
-            do { try await Task.sleep(for: .milliseconds(120)) } catch { return }
+        for profile in profiles where !faces.values.contains(where: { $0.id == profile.id }) {
+            await Avatar.preload(profile.avatarURL)
+            if Task.isCancelled { return }
+            let isFilling = faces.count < Self.slots
+            // Every third place: neighbours never change back to back.
+            withAnimation(.smooth(duration: isFilling ? 0.4 : 0.8)) { faces[changes * 3 % Self.slots] = profile }
+            changes += 1
+            do { try await Task.sleep(for: .milliseconds(isFilling ? 120 : 600)) } catch { return }
         }
     }
 }

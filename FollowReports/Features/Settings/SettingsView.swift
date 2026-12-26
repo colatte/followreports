@@ -9,47 +9,28 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    HStack(spacing: 12) {
-                        Avatar(url: account.avatarURL, username: account.username, size: 48)
-                        VStack(alignment: .leading) {
-                            Text(account.username).font(.headline)
-                            if !account.fullName.isEmpty {
-                                Text(account.fullName).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
+            ScrollView {
+                VStack(spacing: 14) {
+                    header.padding(.bottom, 8)
+                    Card(title: Text(.settingsPrivacy)) {
+                        row(.settingsPrivacyData, symbol: "iphone")
+                        row(.settingsPrivacySession, symbol: "key")
+                        row(.settingsPrivacyReadOnly, symbol: "eye")
                     }
-                }
-                Section {
-                    row(.settingsPrivacyData, symbol: "iphone")
-                    row(.settingsPrivacySession, symbol: "key.fill")
-                    row(.settingsPrivacyReadOnly, symbol: "eye.fill")
-                } header: {
-                    Text(.settingsPrivacy)
-                }
-                Section {
-                    LabeledContent {
-                        Text(version)
-                    } label: {
-                        Text(.settingsVersion)
+                    signOutButton
+                    VStack(spacing: 2) {
+                        Text(.settingsDisclaimer)
+                        Text(.settingsVersion(number: version))
                     }
-                } footer: {
-                    Text(.settingsDisclaimer)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 4)
                 }
-                Section {
-                    Button(.settingsSignOut, role: .destructive) { isConfirmingSignOut = true }
-                        .confirmationDialog(
-                            Text(.settingsSignOut),
-                            isPresented: $isConfirmingSignOut,
-                            titleVisibility: .hidden
-                        ) {
-                            Button(.settingsSignOut, role: .destructive) { signOut() }
-                        } message: {
-                            Text(.settingsSignOutMessage)
-                        }
-                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle(Text(.settingsTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -61,15 +42,57 @@ struct SettingsView: View {
         }
     }
 
+    private var header: some View {
+        VStack(spacing: 12) {
+            Avatar(url: account.avatarURL, username: account.username, size: 96)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            VStack(spacing: 2) {
+                Text(account.username).font(.title2.bold())
+                if !account.fullName.isEmpty {
+                    Text(account.fullName).font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+            .multilineTextAlignment(.center)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var signOutButton: some View {
+        Button(role: .destructive) {
+            isConfirmingSignOut = true
+        } label: {
+            Text(.settingsSignOut)
+                .font(.headline)
+                .foregroundStyle(Color(.loss))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 17)
+                .frame(maxWidth: .infinity)
+                .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 28))
+        }
+        .buttonStyle(PressableStyle())
+        .confirmationDialog(
+            Text(.settingsSignOut),
+            isPresented: $isConfirmingSignOut,
+            titleVisibility: .hidden
+        ) {
+            Button(.settingsSignOut, role: .destructive) { signOut() }
+        } message: {
+            Text(.settingsSignOutMessage)
+        }
+    }
+
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
     private func row(_ text: LocalizedStringResource, symbol: String) -> some View {
-        Label {
-            Text(text).font(.subheadline)
-        } icon: {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
             Image(systemName: symbol)
+                .foregroundStyle(.secondary)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            Text(text).font(.callout)
         }
     }
 

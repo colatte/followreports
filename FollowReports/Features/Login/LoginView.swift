@@ -52,7 +52,7 @@ struct LoginView: View {
         } description: {
             Text(.loginUnreachableDetail)
         } actions: {
-            Button(.commonTryAgain) { attempt += 1 }.buttonStyle(.glassProminent)
+            Button(.commonTryAgain) { attempt += 1 }.buttonStyle(.glassProminent).tint(Color(.brand))
         }
         .background(.background)
     }

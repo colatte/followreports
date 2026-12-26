@@ -66,15 +66,25 @@ import Testing
         #expect(archive.changes.map(\.profile.id) == ["0"])
     }
 
-    @Test func netChangeCountsOnlyTheLatestReading() {
-        let days = (0..<3).map { Date(timeIntervalSince1970: Double($0) * 86_400) }
-        var archive = AccountArchive(account: .fixture(), firstReading: .fixture(followers: 0..<5, at: days[0]))
-        archive.record(.fixture(followers: 0..<2, at: days[1]), for: .fixture())
-        #expect(archive.netChangeInLatestReading == -3)
-        archive.record(.fixture(followers: 1..<4, at: days[2]), for: .fixture())
-        #expect(archive.netChangeInLatestReading == 1)
-        archive.record(.fixture(followers: 1..<4, at: days[2].addingTimeInterval(60)), for: .fixture())
-        #expect(archive.netChangeInLatestReading == 0)
+    @Test func activityGroupsByDayNewestFirstAndListsEachPersonOnce() throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let first = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_000_000_000))
+        let second = try #require(calendar.date(byAdding: .day, value: 1, to: first))
+        func change(_ kind: FollowerChange.Kind, _ id: Int, at date: Date) -> FollowerChange {
+            FollowerChange(id: UUID(), kind: kind, profile: .fixture(id), detectedAt: date)
+        }
+        let days = ActivityDay.days(
+            from: [
+                change(.lost, 1, at: second.addingTimeInterval(7_200)),
+                change(.gained, 1, at: second.addingTimeInterval(3_600)),
+                change(.lost, 1, at: second),
+                change(.gained, 2, at: first.addingTimeInterval(86_399)),
+            ],
+            calendar: calendar
+        )
+        #expect(days.map(\.date) == [second, first])
+        #expect(days.map { $0.lost.map(\.id) } == [["1"], []])
+        #expect(days.map { $0.gained.map(\.id) } == [["1"], ["2"]])
     }
 
     @Test(arguments: [

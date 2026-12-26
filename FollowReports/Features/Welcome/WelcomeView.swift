@@ -1,136 +1,175 @@
 import SwiftUI
 
 struct WelcomeView: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var isSigningIn = false
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 36) {
-                // At the largest sizes the words need the room.
-                if !typeSize.isAccessibilitySize { WelcomePreview().padding(.horizontal, 12) }
-                VStack(spacing: 12) {
-                    Text(.welcomeTitle)
-                        .font(.largeTitle.bold())
-                        .accessibilityAddTraits(.isHeader)
-                    Text(.welcomeDetail)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                }
-                .multilineTextAlignment(.center)
+        // The words always fit whole: a short screen gets a smaller preview, and
+        // the largest text sizes get none and scroll.
+        ViewThatFits(in: .vertical) {
+            page { WelcomePreview(showsAccount: true) }
+            page { WelcomePreview(showsAccount: false) }
+            panel {
+                ScrollView { words }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .safeAreaBar(edge: .bottom) { actions }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 48)
-            .padding(.bottom, 24)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .background { WarmBackground() }
-        .safeAreaBar(edge: .bottom) {
-            VStack(spacing: 16) {
-                Text(.welcomeRisk)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                Button {
-                    isSigningIn = true
-                } label: {
-                    Text(.welcomeContinue)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.glassProminent)
-                .controlSize(.extraLarge)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
+        .background {
+            LinearGradient(colors: [Color(.brandLight), Color(.brand)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
         }
         .sheet(isPresented: $isSigningIn) { LoginView() }
     }
-}
 
-/// The app in miniature: people arrive and leave while the count follows.
-private struct WelcomePreview: View {
-    private struct Event: Identifiable {
-        let id: Int
-        let username: String
-        let color: Color
-        let kind: FollowerChange.Kind
-    }
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var step = 3
-
-    private static let people: [(username: String, color: Color, kind: FollowerChange.Kind)] = [
-        ("marina.duarte", .orange, .gained), ("theo.nogueira", .teal, .lost), ("bruna.salles", .indigo, .gained),
-        ("caio.bastos", .pink, .gained), ("nina.barros", .blue, .lost), ("otto.vilela", .brown, .gained),
-    ]
-    private static let visibleRows = 3
-
-    var body: some View {
-        VStack(spacing: 20) {
-            VStack(spacing: 2) {
-                Text(count, format: .number)
-                    .font(.system(size: 52, weight: .semibold, design: .rounded).monospacedDigit())
-                    .contentTransition(.numericText(value: Double(count)))
-                Text(.overviewFollowers).font(.subheadline).foregroundStyle(.secondary)
-            }
-            VStack(spacing: 14) {
-                ForEach(events) { event in
-                    row(event)
-                        .transition(
-                            .asymmetric(
-                                insertion: .move(edge: .top).combined(with: .opacity),
-                                removal: .move(edge: .bottom).combined(with: .opacity)
-                            )
-                        )
+    private func page(@ViewBuilder preview: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            preview()
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+                .padding(.bottom, 32)
+            panel {
+                VStack(spacing: 0) {
+                    words
+                    Spacer(minLength: 0)
+                    actions
                 }
             }
-            .clipped()
         }
-        .padding(24)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 32))
-        .shadow(color: .black.opacity(0.08), radius: 24, y: 12)
+    }
+
+    private func panel(@ViewBuilder content: () -> some View) -> some View {
+        content().background {
+            UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34)
+                .fill(Color(.systemBackground))
+                .ignoresSafeArea(edges: .bottom)
+        }
+    }
+
+    private var words: some View {
+        VStack(spacing: 12) {
+            Text(.welcomeTitle)
+                .font(.largeTitle.bold())
+                .accessibilityAddTraits(.isHeader)
+            Text(.welcomeDetail).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 24)
+        .padding(.top, 34)
+        .padding(.bottom, 16)
+    }
+
+    private var actions: some View {
+        VStack(spacing: 14) {
+            Text(.welcomeRisk)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                isSigningIn = true
+            } label: {
+                Text(.welcomeContinue)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(Color(.brand))
+            .controlSize(.extraLarge)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+    }
+}
+
+/// The app in miniature: people leave and arrive while the count follows.
+private struct WelcomePreview: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var step = 0
+    let showsAccount: Bool
+
+    private static let leaving = ["theo.nogueira", "caio.bastos"]
+    private static let arriving = ["marina.duarte", "bruna.salles", "nina.barros", "otto.vilela"]
+
+    var body: some View {
+        // One row changes at a time: first who arrived, then who left.
+        let left = Self.leaving[step / 2 % Self.leaving.count]
+        let arrived = Self.arriving[(step + 1) / 2 % Self.arriving.count]
+        VStack(spacing: -50) {
+            if showsAccount { account }
+            VStack(spacing: 6) {
+                row(left, .lost).padding(.trailing, 56)
+                row(arrived, .gained).padding(.leading, 56)
+            }
+        }
         .accessibilityHidden(true)
         .task {
             guard !reduceMotion else { return }
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(2))  // Cancellation ends the loop.
+                try? await Task.sleep(for: .seconds(2.4))  // Cancellation ends the loop.
                 if Task.isCancelled { return }
                 withAnimation(.smooth(duration: 0.6)) { step += 1 }
             }
         }
     }
 
-    private func row(_ event: Event) -> some View {
-        HStack(spacing: 12) {
-            Text(event.username.prefix(1).uppercased())
-                .font(.system(.headline, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(event.color.gradient, in: .circle)
-                .overlay(alignment: .bottomTrailing) { ChangeBadge(kind: event.kind) }
+    private var account: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 0) {
+                count(240 + step % 2, .overviewFollowers)
+                portrait("cafe.aurora", size: 100)
+                count(180, .overviewFollowing)
+            }
+            Text(verbatim: "cafe.aurora").font(.headline)
+        }
+        .padding(.top, 22)
+        .padding(.bottom, 70)
+        .background { panel(Color(.secondarySystemGroupedBackground), radius: 30) }
+        .padding(.horizontal, 14)
+    }
+
+    private func count(_ value: Int, _ title: LocalizedStringResource) -> some View {
+        VStack(spacing: 0) {
+            Text(value, format: .number)
+                .font(.title.bold().monospacedDigit())
+                .contentTransition(.numericText(value: Double(value)))
+            Text(title).font(.footnote).foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func row(_ username: String, _ kind: FollowerChange.Kind) -> some View {
+        let surface = Color(.tertiarySystemBackground)
+        return HStack(spacing: 14) {
+            portrait(username, size: 52).overlay(alignment: .bottomTrailing) {
+                ChangeBadge(kind: kind, surface: surface)
+            }
             VStack(alignment: .leading, spacing: 1) {
-                Text(event.username).font(.subheadline.weight(.medium))
-                Text(event.kind == .gained ? .activityGained : .activityLost)
-                    .font(.footnote)
+                Text(username).font(.headline)
+                Text(kind == .gained ? .activityGained : .activityLost)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             Spacer(minLength: 0)
         }
-        .padding(.trailing, 4)
-        .padding(.vertical, 2)
+        .id(username)
+        .transition(.blurReplace)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background { panel(surface, radius: 24) }
     }
 
-    private var events: [Event] {
-        (0..<Self.visibleRows).map { offset in
-            let id = step - offset
-            let person = Self.people[id % Self.people.count]
-            return Event(id: id, username: person.username, color: person.color, kind: person.kind)
-        }
+    private func panel(_ color: Color, radius: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: radius).fill(color).shadow(color: .black.opacity(0.18), radius: 16, y: 8)
     }
 
-    /// Adds up everyone shown so far, so the number always agrees with the rows.
-    private var count: Int {
-        (0...step).reduce(1_248) { $0 + (Self.people[$1 % Self.people.count].kind == .gained ? 1 : -1) }
+    private func portrait(_ username: String, size: CGFloat) -> some View {
+        Avatar(url: Bundle.main.url(forResource: username, withExtension: "jpg"), username: username, size: size)
     }
 }

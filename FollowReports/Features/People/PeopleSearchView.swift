@@ -7,8 +7,7 @@ struct PeopleSearchView: View {
     var body: some View {
         let matches = query.isEmpty ? [] : everyone.filter { $0.matches(query) }
         NavigationStack {
-            List(matches) { ProfileRow(profile: $0) }
-                .listStyle(.plain)
+            PeopleList(profiles: matches)
                 .overlay {
                     if query.isEmpty {
                         ContentUnavailableView {

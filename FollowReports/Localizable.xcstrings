@@ -302,7 +302,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Novos Seguidores"
+            "value": "Novos seguidores"
           }
         }
       }
@@ -319,7 +319,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deixaram de Seguir"
+            "value": "Deixaram de seguir"
           }
         }
       }
@@ -336,7 +336,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vocês Se Seguem"
+            "value": "Vocês se seguem"
           }
         }
       }
@@ -353,7 +353,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Você Não Segue de Volta"
+            "value": "Você não segue de volta"
           }
         }
       }
@@ -370,7 +370,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não Seguem Você de Volta"
+            "value": "Não seguem de volta"
           }
         }
       }
@@ -439,23 +439,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não é possível abrir o Instagram"
-          }
-        }
-      }
-    },
-    "overview.changes": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Changes"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Novidades"
           }
         }
       }
@@ -874,13 +857,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version"
+            "value": "Version %(number)@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Versão"
+            "value": "Versão %(number)@"
           }
         }
       }
@@ -959,13 +942,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep Up with Your Followers"
+            "value": "Who Unfollowed You?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acompanhe seus seguidores"
+            "value": "Quem parou de te seguir?"
           }
         }
       }
@@ -1313,6 +1296,173 @@
           "stringUnit": {
             "state": "translated",
             "value": "Últimos 30 dias"
+          }
+        }
+      }
+    },
+    "activity.lostCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld person unfollowed you"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld people unfollowed you"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld pessoa deixou de seguir você"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld pessoas deixaram de seguir você"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "activity.gainedCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld new follower"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld new followers"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld novo seguidor"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%(count)lld novos seguidores"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "activity.seeAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See All %(count)lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver todos os %(count)lld"
+          }
+        }
+      }
+    },
+    "reading.refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar"
+          }
+        }
+      }
+    },
+    "group.lost.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfollowed You"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixou de seguir"
+          }
+        }
+      }
+    },
+    "group.gained.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Follower"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo seguidor"
+          }
+        }
+      }
+    },
+    "group.notFollowingBack.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Following You Back"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não segue de volta"
           }
         }
       }

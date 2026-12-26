@@ -39,10 +39,6 @@ struct AccountArchive: Hashable, Codable, Sendable {
         self.account = account
     }
 
-    var netChangeInLatestReading: Int {
-        changes.prefix { $0.detectedAt == latest.takenAt }.reduce(0) { $0 + ($1.kind == .gained ? 1 : -1) }
-    }
-
     /// Each person by their last change only: whoever came back is not gone.
     func profiles(_ kind: FollowerChange.Kind, since start: Date) -> [Profile] {
         var seen = Set<String>()

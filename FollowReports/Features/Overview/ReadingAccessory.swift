@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Sits on the tab bar's glass only while a reading is under way. A failure
-/// shows in the Overview, where there is room to say what to do.
+/// Sits on the tab bar's glass while a reading is under way, except in the
+/// Overview, which has its own ring. A failure shows there too, where there is
+/// room to say what to do.
 struct ReadingAccessory: View {
     @Environment(AppModel.self) private var model
 
@@ -30,8 +31,6 @@ struct UpdatedLabel: View {
     var body: some View {
         TimelineView(.everyMinute) { context in
             Text(label(at: context.date))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
     }
 

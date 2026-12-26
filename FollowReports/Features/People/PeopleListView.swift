@@ -2,20 +2,22 @@ import SwiftUI
 
 struct PeopleListView: View {
     @State private var query = ""
-    let group: PeopleGroup
+    let title: Text
+    let symbol: String
     let profiles: [Profile]
+    /// The day the list is about, when it is about one.
+    var period: String?
 
     var body: some View {
         let matches = profiles.filter { $0.matches(query) }
-        List(matches) { ProfileRow(profile: $0) }
-            .listStyle(.plain)
+        PeopleList(profiles: matches, heading: heading(count: matches.count))
             .overlay {
                 if profiles.isEmpty {
                     ContentUnavailableView {
                         Label {
                             Text(.peopleEmptyTitle)
                         } icon: {
-                            Image(systemName: group.symbol)
+                            Image(systemName: symbol)
                         }
                     } description: {
                         Text(.peopleEmptyDetail)
@@ -24,9 +26,42 @@ struct PeopleListView: View {
                     ContentUnavailableView.search(text: query)
                 }
             }
-            .searchable(text: $query, prompt: Text(.peopleSearch))
-            .navigationTitle(Text(group.title))
-            .navigationSubtitle(Text(.peopleCount(count: profiles.count)))
-            .navigationBarTitleDisplayMode(.inline)
+            .searchable(
+                text: $query,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: Text(.peopleSearch)
+            )
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.large)
+    }
+
+    /// In the list because a `navigationSubtitle` makes the large title open collapsed.
+    private func heading(count: Int) -> Text {
+        let people = Text(.peopleCount(count: count))
+        return if let period { Text("\(people) · \(period)") } else { people }
+    }
+}
+
+struct PeopleList: View {
+    let profiles: [Profile]
+    var heading: Text?
+
+    var body: some View {
+        List {
+            if let heading, !profiles.isEmpty {
+                heading
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 0, trailing: 20))
+            }
+            ForEach(profiles) { profile in
+                ProfileRow(profile: profile)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            }
+        }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 24)
     }
 }

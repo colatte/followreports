@@ -15,14 +15,14 @@ struct Avatar: View {
 
     var body: some View {
         ZStack {
-            if let photo {
+            if let photo = photo ?? url.flatMap(PhotoLoader.loaded) {
                 Image(uiImage: photo).resizable().scaledToFill().transition(.opacity)
             } else {
                 Text(username.prefix(1).uppercased())
-                    .font(.system(size: size * 0.42, weight: .medium, design: .rounded))
+                    .font(.system(size: size * 0.42, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(color.gradient)
+                    .background { Rectangle().fill(color.gradient).saturation(0.7) }
             }
         }
         .frame(width: size, height: size)
@@ -30,14 +30,21 @@ struct Avatar: View {
         .accessibilityHidden(true)
         .task(id: url) {
             photo = nil
-            guard let url, let loaded = await PhotoLoader.photo(at: url), !Task.isCancelled else { return }
+            guard let url, PhotoLoader.loaded(url) == nil else { return }
+            guard let loaded = await PhotoLoader.photo(at: url), !Task.isCancelled else { return }
             withAnimation(.smooth) { photo = loaded }
         }
     }
 
+    /// Fetches the photo ahead, so that the avatar appears with it.
+    static func preload(_ url: URL?) async {
+        if let url { _ = await PhotoLoader.photo(at: url) }
+    }
+
     /// The same person always gets the same color; `hashValue` changes per launch.
+    /// No red or pink, which would read as someone who left.
     private var color: Color {
-        let colors: [Color] = [.orange, .pink, .indigo, .teal, .blue, .brown, .purple, .mint]
+        let colors: [Color] = [.orange, .indigo, .teal, .blue, .brown, .purple, .green, .cyan]
         return colors[username.unicodeScalars.reduce(0) { $0 + Int($1.value) } % colors.count]
     }
 }
@@ -45,7 +52,14 @@ struct Avatar: View {
 /// Keeps other people's photos in memory only. `AsyncImage` writes them to disk,
 /// outside the encrypted file and beyond "Delete Data", and lets the app choose
 /// its session only from iOS 27 on.
+@MainActor
 private enum PhotoLoader {
+    private static let images: NSCache<NSURL, UIImage> = {
+        let cache = NSCache<NSURL, UIImage>()
+        cache.countLimit = 300
+        return cache
+    }()
+
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = URLCache(memoryCapacity: 64 * 1024 * 1024, diskCapacity: 0)
@@ -55,7 +69,12 @@ private enum PhotoLoader {
 
     /// `nil` when the link expired or the phone is offline; the initial stays.
     static func photo(at url: URL) async -> UIImage? {
+        if let image = loaded(url) { return image }
         guard let (data, _) = try? await session.data(from: url) else { return nil }
-        return await UIImage(data: data)?.byPreparingForDisplay()
+        guard let image = await UIImage(data: data)?.byPreparingForDisplay() else { return nil }
+        images.setObject(image, forKey: url as NSURL)
+        return image
     }
+
+    static func loaded(_ url: URL) -> UIImage? { images.object(forKey: url as NSURL) }
 }

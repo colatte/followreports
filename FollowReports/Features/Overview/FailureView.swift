@@ -53,6 +53,7 @@ struct FirstReadingFailureView: View {
         } actions: {
             FailureAction(failure: failure)
                 .buttonStyle(.glassProminent)
+                .tint(Color(.brand))
                 .controlSize(.large)
                 .multilineTextAlignment(.center)
             // Settings is out of reach here; without this there is no way out of the account.

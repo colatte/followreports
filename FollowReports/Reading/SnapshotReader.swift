@@ -1,6 +1,7 @@
 import Foundation
 
 struct ReadingProgress: Hashable, Sendable {
+    let account: Account
     let list: ProfileList
     let read: Int
     let expected: Int
@@ -59,6 +60,7 @@ struct SnapshotReader: Sendable {
             profiles += page.profiles.filter { knownIDs.insert($0.id).inserted }
             await onProgress(
                 ReadingProgress(
+                    account: account,
                     list: list,
                     read: profiles.count,
                     expected: expected,

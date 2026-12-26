@@ -19,6 +19,16 @@ enum PeopleGroup: Hashable, Identifiable {
         }
     }
 
+    /// Under a count: "1" cannot be followed by a plural.
+    func label(count: Int) -> LocalizedStringResource {
+        switch self {
+        case .lost where count == 1: .groupLostOne
+        case .gained where count == 1: .groupGainedOne
+        case .notFollowingBack where count == 1: .groupNotFollowingBackOne
+        default: title
+        }
+    }
+
     var symbol: String {
         switch self {
         case .lost: "person.fill.xmark"
@@ -29,13 +39,11 @@ enum PeopleGroup: Hashable, Identifiable {
         }
     }
 
-    var color: Color {
+    var change: FollowerChange.Kind? {
         switch self {
-        case .lost: .red
-        case .gained: .green
-        case .notFollowingBack: .orange
-        case .notFollowedBack: .indigo
-        case .mutuals: .teal
+        case .lost: .lost
+        case .gained: .gained
+        case .notFollowingBack, .notFollowedBack, .mutuals: nil
         }
     }
 

@@ -21,7 +21,7 @@
                     id: String(index),
                     username: index < names.count ? handle : "\(handle)\(index)",
                     fullName: name,
-                    avatarURL: nil,
+                    avatarURL: Bundle.main.url(forResource: handle, withExtension: "jpg"),
                     isVerified: index % 9 == 0,
                     isPrivate: index % 4 == 0
                 )
@@ -32,9 +32,16 @@
             id: me,
             username: "cafe.aurora",
             fullName: "Café Aurora",
-            avatarURL: nil,
+            avatarURL: Bundle.main.url(forResource: "cafe.aurora", withExtension: "jpg"),
             followerCount: 240,
             followingCount: 180
+        )
+
+        /// One person here is gone by yesterday, and two more have arrived.
+        static let lastWeek = Snapshot(
+            takenAt: .now.addingTimeInterval(-6 * 24 * 60 * 60),
+            followers: people(0..<234) + people(303..<304),
+            following: people(100..<280)
         )
 
         static let yesterday = Snapshot(
@@ -86,10 +93,11 @@
     extension AppModel {
         static func demo() -> AppModel {
             let isFirstReading = ProcessInfo.processInfo.arguments.contains("-first")
-            let archive = AccountArchive(
+            var archive = AccountArchive(
                 account: DemoInstagramSource.account,
-                firstReading: DemoInstagramSource.yesterday
+                firstReading: DemoInstagramSource.lastWeek
             )
+            archive.record(DemoInstagramSource.yesterday, for: DemoInstagramSource.account)
             // Apart from the real pause, and forgotten at every launch.
             let suite = "demo"
             UserDefaults.standard.removePersistentDomain(forName: suite)
