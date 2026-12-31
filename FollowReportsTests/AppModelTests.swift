@@ -125,6 +125,15 @@ import Testing
         #expect(!pause.isActive(at: now.addingTimeInterval(-60)))
     }
 
+    @Test func nextTrySaysTheDayOnlyWhenItIsAnother() throws {
+        let calendar = Calendar.current
+        let today = try #require(calendar.date(bySettingHour: 12, minute: 0, second: 0, of: .now))
+        let locale = Locale(identifier: "pt_BR")
+        #expect(ReadingPause.label(for: today.addingTimeInterval(3600), now: today, locale: locale) == "13:00")
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: today))
+        #expect(ReadingPause.label(for: tomorrow, now: today, locale: locale).hasPrefix("amanhã"))
+    }
+
     @Test func unsavedReadingIsNotShown() async {
         let store = FakeArchiveStore()
         await store.set(failsToSave: true)

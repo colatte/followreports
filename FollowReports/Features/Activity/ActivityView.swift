@@ -73,7 +73,7 @@ private struct DayCard: View {
     }
 
     private func list(_ group: PeopleGroup, _ profiles: [Profile]) -> some View {
-        PeopleListView(title: Text(group.title), symbol: group.symbol, profiles: profiles, period: day.title)
+        PeopleListView(group: group, profiles: profiles, period: day.title)
     }
 }
 

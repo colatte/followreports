@@ -53,6 +53,10 @@ struct ProfileRow: View {
                 }
                 .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                 Spacer(minLength: 0)
+                Image(systemName: "arrow.up.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
             .padding(.vertical, 10)
         }

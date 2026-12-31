@@ -40,6 +40,11 @@ struct OverviewView: View {
             .navigationTitle(Text(.tabOverview))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
+                // The pull has no sign of its own; this is how people find out they can update.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(.readingRefresh, systemImage: "arrow.clockwise") { Task { await model.refresh() } }
+                        .disabled(model.isReading)
+                }
                 ToolbarItem(placement: .principal) {
                     AccountTitle(username: archive.account.username, updatedAt: archive.latest.takenAt)
                 }
@@ -48,12 +53,8 @@ struct OverviewView: View {
                 }
             }
             .navigationDestination(for: PeopleGroup.self) { group in
-                PeopleListView(
-                    title: Text(group.title),
-                    symbol: group.symbol,
-                    profiles: group.profiles(in: archive)
-                )
-                .navigationTransition(.zoom(sourceID: group, in: transition))
+                PeopleListView(group: group, profiles: group.profiles(in: archive))
+                    .navigationTransition(.zoom(sourceID: group, in: transition))
             }
         }
         .sheet(isPresented: $isShowingSettings) { SettingsView(account: archive.account) }
@@ -143,7 +144,7 @@ private struct GroupRow: View {
             Spacer(minLength: 0)
             // At the largest sizes the words need the room.
             if !typeSize.isAccessibilitySize {
-                FacePile(profiles: profiles, size: isLead ? 60 : 46, change: group.change)
+                FacePile(profiles: profiles, size: isLead ? 54 : 46, change: group.change)
             }
             Image(systemName: "chevron.forward")
                 .font(.footnote.weight(.semibold))

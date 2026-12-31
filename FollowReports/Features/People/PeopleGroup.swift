@@ -27,6 +27,17 @@ enum PeopleGroup: Hashable {
         }
     }
 
+    /// Why the list is empty, which is often good news.
+    var emptyDetail: LocalizedStringResource {
+        switch self {
+        case .lost: .peopleEmptyLost
+        case .gained: .peopleEmptyGained
+        case .notFollowingBack: .peopleEmptyNotFollowingBack
+        case .notFollowedBack: .peopleEmptyNotFollowedBack
+        case .mutuals: .peopleEmptyMutuals
+        }
+    }
+
     var symbol: String {
         switch self {
         case .lost: "person.fill.xmark"

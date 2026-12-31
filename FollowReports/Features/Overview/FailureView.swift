@@ -87,6 +87,21 @@ extension FirstReadingFailureView {
     }
 }
 
+extension ReadingPause {
+    /// The time alone, or with the day when the pause runs past midnight.
+    static func label(for end: Date, now: Date = .now, locale: Locale = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeStyle = .short
+        if !Calendar.current.isDate(end, inSameDayAs: now) {
+            formatter.dateStyle = .medium
+            formatter.doesRelativeDateFormatting = true
+            formatter.formattingContext = .middleOfSentence
+        }
+        return formatter.string(from: end)
+    }
+}
+
 /// Signs in again when the session is gone, reads again otherwise. During a
 /// pause it says when instead, and turns into the button once the pause ends.
 struct FailureAction: View {
@@ -98,7 +113,7 @@ struct FailureAction: View {
         if failure == .reading(.instagram(.rateLimited)), let end = model.pausedUntil {
             TimelineView(.explicit([.distantPast, end])) { context in
                 if context.date < end {
-                    Text(.failureRateLimitedNext(time: end.formatted(date: .omitted, time: .shortened)))
+                    Text(.failureRateLimitedNext(time: ReadingPause.label(for: end)))
                         .font(.headline)
                 } else {
                     button

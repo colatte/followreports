@@ -494,19 +494,87 @@
         }
       }
     },
-    "people.empty.detail": {
+    "people.empty.gained": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "People will appear here after an update."
+            "value": "No new followers in the last 30 days."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "As pessoas aparecem aqui depois de uma atualização."
+            "value": "Nenhum seguidor novo nos últimos 30 dias."
+          }
+        }
+      }
+    },
+    "people.empty.lost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No one has unfollowed you in the last 30 days."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguém deixou de seguir você nos últimos 30 dias."
+          }
+        }
+      }
+    },
+    "people.empty.mutuals": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People who follow you and whom you follow appear here."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quem segue você e você também segue aparece aqui."
+          }
+        }
+      }
+    },
+    "people.empty.notFollowedBack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You follow everyone who follows you."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você segue de volta todos os seus seguidores."
+          }
+        }
+      }
+    },
+    "people.empty.notFollowingBack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone you follow follows you back."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as pessoas que você segue seguem você de volta."
           }
         }
       }

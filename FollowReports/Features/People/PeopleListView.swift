@@ -2,8 +2,7 @@ import SwiftUI
 
 struct PeopleListView: View {
     @State private var query = ""
-    let title: Text
-    let symbol: String
+    let group: PeopleGroup
     let profiles: [Profile]
     /// The day the list is about, when it is about one.
     var period: String?
@@ -17,10 +16,10 @@ struct PeopleListView: View {
                         Label {
                             Text(.peopleEmptyTitle)
                         } icon: {
-                            Image(systemName: symbol)
+                            Image(systemName: group.symbol)
                         }
                     } description: {
-                        Text(.peopleEmptyDetail)
+                        Text(group.emptyDetail)
                     }
                 } else if matches.isEmpty {
                     ContentUnavailableView.search(text: query)
@@ -31,7 +30,7 @@ struct PeopleListView: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: Text(.peopleSearch)
             )
-            .navigationTitle(title)
+            .navigationTitle(Text(group.title))
             .navigationBarTitleDisplayMode(.large)
     }
 
