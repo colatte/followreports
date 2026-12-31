@@ -1,0 +1,47 @@
+name: Bug
+description: The app did something it should not have, or did not do something it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Hide usernames and photos in screenshots, and never paste a cookie or a password.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what you expected
+      description: If the app showed a message, copy it word for word, with any number in it.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      placeholder: |
+        1. Open the app
+        2. …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Signing in
+        - Reading the lists
+        - A person shown in the wrong list
+        - Activity or search
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      placeholder: |
+        - App version (Settings):
+        - iPhone model and iOS version:
+        - Followers and following, roughly:
+        - Does instagram.com open normally in Safari with the same account:
+    validations:
+      required: true

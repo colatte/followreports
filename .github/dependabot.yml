@@ -1,0 +1,10 @@
+version: 2
+
+# The app has no dependencies; this watches the pinned actions. The Xcode version
+# in ci.yml is out of its reach and is raised by hand.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    target-branch: dev
