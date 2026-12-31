@@ -42,7 +42,7 @@ actor DemoInstagramSource: InstagramSource {
     static var lastWeek: Snapshot {
         Snapshot(
             takenAt: .now.addingTimeInterval(-6 * 24 * 60 * 60),
-            followers: people(0..<234) + people(303..<304),
+            followers: people(0..<234) + people(304..<305),
             following: people(100..<280)
         )
     }

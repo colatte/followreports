@@ -13,7 +13,9 @@ struct ExampleTests {
         #expect(model.isExample)
         #expect(model.reading == .idle)
         let archive = try #require(model.archive)
-        #expect(archive.profiles(.lost, since: .distantPast).count == 5)
+        let lost = archive.profiles(.lost, since: .distantPast)
+        #expect(lost.count == 5)
+        #expect(Set(lost.map(\.fullName)).count == 5)
         #expect(archive.profiles(.gained, since: .distantPast).count == 10)
         for group in [PeopleGroup.notFollowingBack, .notFollowedBack, .mutuals] {
             #expect(!group.profiles(in: archive).isEmpty)
