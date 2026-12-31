@@ -54,3 +54,14 @@ happened.
 
 Follow Reports is free software under the GNU General Public License v3.0; see
 [LICENSE](LICENSE).
+
+The photos in `FollowReports/DesignSystem/Portraits` are not covered by it. They
+come from Unsplash under the [Unsplash License](https://unsplash.com/license):
+
+- `cafe.aurora`: [Tsuyoshi Kozu](https://unsplash.com/photos/hSiejE6GM_Y)
+- `marina.duarte`: [Deniz Demir](https://unsplash.com/photos/8S_qGinpQ5g)
+- `bruna.salles`: [Red Shuheart](https://unsplash.com/photos/jFOaa07bw3I)
+- `nina.barros`: [Red Shuheart](https://unsplash.com/photos/uwUTPWII_mY)
+- `otto.vilela`: [Andrea De Santis](https://unsplash.com/photos/CuCMdf7DApQ)
+- `theo.nogueira`: [Red Shuheart](https://unsplash.com/photos/8Ex0Xheryh0)
+- `caio.bastos`: [Neil Gardose](https://unsplash.com/photos/J-bkipovlxM)
