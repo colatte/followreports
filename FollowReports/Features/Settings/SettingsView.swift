@@ -19,8 +19,12 @@ struct SettingsView: View {
                         row("eye") { Text(.settingsPrivacyReadOnly) }
                         row("doc.text") { PrivacyPolicyLink() }
                     }
-                    anotherAccountButton
-                    signOutButton
+                    if model.isExample {
+                        leaveExampleButton
+                    } else {
+                        anotherAccountButton
+                        signOutButton
+                    }
                     VStack(spacing: 2) {
                         Text(.settingsDisclaimer)
                         Text(.settingsVersion(number: version))
@@ -58,6 +62,18 @@ struct SettingsView: View {
             .multilineTextAlignment(.center)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var leaveExampleButton: some View {
+        Button {
+            Task {
+                await model.useAnotherAccount()
+                dismiss()
+            }
+        } label: {
+            actionLabel(.exampleLeave).foregroundStyle(.tint)
+        }
+        .buttonStyle(PressableStyle())
     }
 
     private var anotherAccountButton: some View {

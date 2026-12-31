@@ -6,8 +6,10 @@ import WebKit
 
 @testable import FollowReports
 
+/// One at a time: each page starts a browser process, and on a busy CI machine
+/// enough of them at once keep a page from loading before WebKit gives up.
 @MainActor
-@Suite struct WebSessionInstagramSourceTests {
+@Suite(.serialized) struct WebSessionInstagramSourceTests {
     @Test func readsTheAccountFromItsProfileAndThenAList() async throws {
         let site = FakeSite(answers: [
             "/": #"<script type="application/json">{"viewer":{"id":"7","username":"ana"}}</script>"#,
