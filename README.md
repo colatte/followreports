@@ -63,10 +63,13 @@ minutes, with the app open. Changes start with the second one, when there is
 something to compare. After that, the app reads again when you open it, if the
 last reading is more than 12 hours old, or whenever you ask.
 
+Not sure yet? **See an Example**, on the welcome screen, shows the app with made-up
+people, before you sign in.
+
 <div align="center">
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/welcome.webp" width="280" alt="The welcome screen, which says that using the app could limit your account"></td>
+    <td align="center" width="50%"><img src="docs/images/welcome.webp" width="280" alt="The welcome screen, which says that using the app could limit your account and offers an example"></td>
     <td align="center" width="50%"><img src="docs/images/first.webp" width="280" alt="The first reading, counting 43 of 420 profiles"></td>
   </tr>
   <tr>

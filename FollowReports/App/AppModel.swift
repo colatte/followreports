@@ -23,6 +23,8 @@ final class AppModel {
     /// Set while Instagram is limiting access: nothing is read before this.
     private(set) var pausedUntil: Date?
 
+    /// Made-up people, shown before signing in.
+    let isExample: Bool
     let source: any InstagramSource
     private let store: any ArchiveStore
     private let reader: SnapshotReader
@@ -36,8 +38,10 @@ final class AppModel {
         source: any InstagramSource,
         store: any ArchiveStore,
         reader: SnapshotReader? = nil,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        isExample: Bool = false
     ) {
+        self.isExample = isExample
         self.source = source
         self.store = store
         self.reader = reader ?? SnapshotReader(source: source)

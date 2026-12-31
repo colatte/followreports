@@ -29,10 +29,15 @@ The 6 and the 12 hours are our choice; Instagram does not say how long.
 Instagram can change its site at any time, and then readings stop.
 [INSTAGRAM.md](INSTAGRAM.md) says how to find what changed.
 
-## The demo
+## The example and the demo
 
-A Debug build launched with `-demo` shows the whole app with made-up people. Add `-first`
-to start from the first reading, or `-fail` and one of these to see that failure:
+**See an Example**, on the welcome screen, shows the app with made-up people, for whoever
+wants to look before signing in, Apple's reviewers included. It is a second `AppModel`,
+with a source and a store of its own, so it never touches a real session or list. Someone
+real may have the username of a made-up person, so tapping one does not open Instagram.
+
+A Debug build launched with `-demo` shows the same people without the example's notice.
+Add `-first` to start from the first reading, or `-fail` and one of these to see that failure:
 `signedOut`, `verification`, `rateLimited`, `offline`, `unexpected`, `incomplete` or
 `unreadable`.
 

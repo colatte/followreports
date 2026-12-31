@@ -86,6 +86,91 @@
         }
       }
     },
+    "example.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Is an Example"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este é um exemplo"
+          }
+        }
+      }
+    },
+    "example.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These people aren’t real. Take a look around and see how the app works."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essas pessoas não existem. É só para você ver como o app funciona."
+          }
+        }
+      }
+    },
+    "example.leave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave Example"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sair do Exemplo"
+          }
+        }
+      }
+    },
+    "example.person.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a Real Person"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essa pessoa não existe"
+          }
+        }
+      }
+    },
+    "example.person.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With your own account, tapping someone opens their profile on Instagram."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com a sua conta, tocar em alguém abre o perfil dessa pessoa no Instagram."
+          }
+        }
+      }
+    },
     "common.tryAgain": {
       "extractionState": "manual",
       "localizations": {
@@ -1034,6 +1119,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuar com o Instagram"
+          }
+        }
+      }
+    },
+    "welcome.example": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See an Example"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver um Exemplo"
           }
         }
       }

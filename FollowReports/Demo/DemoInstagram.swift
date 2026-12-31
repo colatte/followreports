@@ -1,114 +1,148 @@
-#if DEBUG
-    import Foundation
+import Foundation
 
-    /// Made-up people behind the real pipeline. Launch with `-demo`, plus `-first` to start from the first reading,
-    /// plus `-fail` and a name below to see that failure.
-    actor DemoInstagramSource: InstagramSource {
-        private static let me = "demo"
-        private var isSignedIn = true
+/// Made-up people behind the real pipeline, for whoever looks before signing in.
+actor DemoInstagramSource: InstagramSource {
+    private static let me = "demo"
+    private var isSignedIn = true
+    /// One of the names below, to see that failure.
+    private let failure: String?
 
-        private static let names = [
-            "Marina Duarte", "Caio Bastos", "Lívia Prado", "Theo Nogueira", "Bruna Salles", "Igor Mattos",
-            "Alice Ferraz", "Davi Rezende", "Nina Barros", "Otto Vilela", "Sofia Lacerda", "Ravi Coutinho",
-        ]
+    init(failure: String? = nil) { self.failure = failure }
 
-        private static func people(_ range: Range<Int>) -> [Profile] {
-            range.map { index in
-                let name = names[index % names.count]
-                let handle = name.lowercased().folding(options: .diacriticInsensitive, locale: nil)
-                    .replacingOccurrences(of: " ", with: ".")
-                return Profile(
-                    id: String(index),
-                    username: index < names.count ? handle : "\(handle)\(index)",
-                    fullName: name,
-                    avatarURL: Bundle.main.url(forResource: handle, withExtension: "jpg"),
-                    isVerified: index % 9 == 0
-                )
-            }
+    private static let names = [
+        "Marina Duarte", "Caio Bastos", "Lívia Prado", "Theo Nogueira", "Bruna Salles", "Igor Mattos",
+        "Alice Ferraz", "Davi Rezende", "Nina Barros", "Otto Vilela", "Sofia Lacerda", "Ravi Coutinho",
+    ]
+
+    private static func people(_ range: Range<Int>) -> [Profile] {
+        range.map { index in
+            let name = names[index % names.count]
+            let handle = name.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+                .replacingOccurrences(of: " ", with: ".")
+            return Profile(
+                id: String(index),
+                username: index < names.count ? handle : "\(handle)\(index)",
+                fullName: name,
+                avatarURL: Bundle.main.url(forResource: handle, withExtension: "jpg"),
+                isVerified: index % 9 == 0
+            )
         }
+    }
 
-        static let account = Account(
-            id: me,
-            username: "cafe.aurora",
-            fullName: "Café Aurora",
-            avatarURL: Bundle.main.url(forResource: "cafe.aurora", withExtension: "jpg"),
-            followerCount: 240,
-            followingCount: 180
-        )
+    static let account = Account(
+        id: me,
+        username: "cafe.aurora",
+        fullName: "Café Aurora",
+        avatarURL: Bundle.main.url(forResource: "cafe.aurora", withExtension: "jpg"),
+        followerCount: 240,
+        followingCount: 180
+    )
 
-        /// One person here is gone by yesterday, and two more have arrived.
-        static let lastWeek = Snapshot(
+    /// One person here is gone by yesterday, and two more have arrived.
+    static var lastWeek: Snapshot {
+        Snapshot(
             takenAt: .now.addingTimeInterval(-6 * 24 * 60 * 60),
             followers: people(0..<234) + people(303..<304),
             following: people(100..<280)
         )
+    }
 
-        static let yesterday = Snapshot(
+    static var yesterday: Snapshot {
+        Snapshot(
             takenAt: .now.addingTimeInterval(-26 * 60 * 60),
             followers: people(0..<236),
             following: people(100..<280)
         )
+    }
 
-        func signedInAccountID() async -> String? { isSignedIn ? Self.me : nil }
+    func signedInAccountID() async -> String? { isSignedIn ? Self.me : nil }
 
-        func account(id: String) async throws(InstagramError) -> Account {
-            switch UserDefaults.standard.string(forKey: "fail") {
-            case "signedOut": throw .signedOut
-            case "verification": throw .verificationRequired
-            case "rateLimited": throw .rateLimited
-            case "offline": throw .unreachable
-            case "unexpected": throw .unexpectedResponse(status: 500)
-            default: return Self.account
-            }
-        }
-
-        func endReading() async {}
-        func signOut() async { isSignedIn = false }
-
-        func page(
-            of list: ProfileList,
-            accountID: String,
-            after cursor: String?
-        ) async throws(InstagramError) -> ProfilePage {
-            let all = list == .followers ? Self.people(4..<244) : Self.people(100..<280)
-            if UserDefaults.standard.string(forKey: "fail") == "incomplete" {
-                return ProfilePage(profiles: Array(all.prefix(50)), nextCursor: nil)
-            }
-            let start = cursor.flatMap(Int.init) ?? 0
-            let end = min(start + 50, all.count)
-            return ProfilePage(profiles: Array(all[start..<end]), nextCursor: end < all.count ? String(end) : nil)
+    func account(id: String) async throws(InstagramError) -> Account {
+        switch failure {
+        case "signedOut": throw .signedOut
+        case "verification": throw .verificationRequired
+        case "rateLimited": throw .rateLimited
+        case "offline": throw .unreachable
+        case "unexpected": throw .unexpectedResponse(status: 500)
+        default: return Self.account
         }
     }
 
-    actor DemoArchiveStore: ArchiveStore {
-        private var archive: AccountArchive?
+    func endReading() async {}
+    func signOut() async { isSignedIn = false }
 
-        init(archive: AccountArchive?) { self.archive = archive }
-
-        func load(accountID: String) throws -> AccountArchive? {
-            if UserDefaults.standard.string(forKey: "fail") == "unreadable" { throw CocoaError(.fileReadCorruptFile) }
-            return archive
+    func page(
+        of list: ProfileList,
+        accountID: String,
+        after cursor: String?
+    ) async throws(InstagramError) -> ProfilePage {
+        let all = list == .followers ? Self.people(4..<244) : Self.people(100..<280)
+        if failure == "incomplete" {
+            return ProfilePage(profiles: Array(all.prefix(50)), nextCursor: nil)
         }
-        func save(_ archive: AccountArchive) { self.archive = archive }
-        func deleteAll() { archive = nil }
+        let start = cursor.flatMap(Int.init) ?? 0
+        let end = min(start + 50, all.count)
+        return ProfilePage(profiles: Array(all[start..<end]), nextCursor: end < all.count ? String(end) : nil)
+    }
+}
+
+actor DemoArchiveStore: ArchiveStore {
+    private var archive: AccountArchive?
+    private let isUnreadable: Bool
+
+    init(archive: AccountArchive?, isUnreadable: Bool = false) {
+        self.archive = archive
+        self.isUnreadable = isUnreadable
     }
 
-    extension AppModel {
+    func load(accountID: String) throws -> AccountArchive? {
+        if isUnreadable { throw CocoaError(.fileReadCorruptFile) }
+        return archive
+    }
+    func save(_ archive: AccountArchive) { self.archive = archive }
+    func deleteAll() { archive = nil }
+}
+
+extension AppModel {
+    /// What the welcome screen offers. Its source, store and pause are its own, so it
+    /// never touches a session or a list that is really on the phone.
+    static func example(pause: Duration = .seconds(1)) -> AppModel {
+        let source = DemoInstagramSource()
+        return AppModel(
+            source: source,
+            store: DemoArchiveStore(archive: demoArchive),
+            reader: SnapshotReader(source: source, pause: pause),
+            defaults: demoDefaults(),
+            isExample: true
+        )
+    }
+
+    private static var demoArchive: AccountArchive {
+        var archive = AccountArchive(account: DemoInstagramSource.account, firstReading: DemoInstagramSource.lastWeek)
+        archive.record(DemoInstagramSource.yesterday, for: DemoInstagramSource.account)
+        return archive
+    }
+
+    /// Apart from the real pause, and forgotten every time.
+    private static func demoDefaults() -> UserDefaults {
+        let suite = "demo"
+        UserDefaults.standard.removePersistentDomain(forName: suite)
+        return UserDefaults(suiteName: suite) ?? .standard
+    }
+
+    #if DEBUG
+        /// Launch with `-demo`, plus `-first` to start from the first reading, plus `-fail` and the name of a failure.
         static func demo() -> AppModel {
+            let failure = UserDefaults.standard.string(forKey: "fail")
             let isFirstReading = ProcessInfo.processInfo.arguments.contains("-first")
-            var archive = AccountArchive(
-                account: DemoInstagramSource.account,
-                firstReading: DemoInstagramSource.lastWeek
-            )
-            archive.record(DemoInstagramSource.yesterday, for: DemoInstagramSource.account)
-            // Apart from the real pause, and forgotten at every launch.
-            let suite = "demo"
-            UserDefaults.standard.removePersistentDomain(forName: suite)
             return AppModel(
-                source: DemoInstagramSource(),
-                store: DemoArchiveStore(archive: isFirstReading ? nil : archive),
-                defaults: UserDefaults(suiteName: suite) ?? .standard
+                source: DemoInstagramSource(failure: failure),
+                store: DemoArchiveStore(
+                    archive: isFirstReading ? nil : demoArchive,
+                    isUnreadable: failure == "unreadable"
+                ),
+                defaults: demoDefaults()
             )
         }
-    }
-#endif
+    #endif
+}
