@@ -105,17 +105,13 @@ private struct ReadingRing: View {
     @ViewBuilder private var count: some View {
         if let last {
             VStack(spacing: 0) {
-                CountUp(last.read) { Text($0, format: .number) }
+                CountUp(last.readInAll) { Text($0, format: .number) }
                     .font(.system(size: 56, weight: .bold).monospacedDigit())
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
-                Text(last.list == .followers ? .overviewFollowers : .overviewFollowing)
-                    .foregroundStyle(.secondary)
+                Text(.readingTotal(total: last.total)).foregroundStyle(.secondary)
             }
-            // A new list counts from zero again.
-            .id(last.list)
             .transition(.opacity)
-            .animation(.smooth, value: last.list)
         } else {
             Color.clear
         }

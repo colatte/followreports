@@ -30,7 +30,7 @@ struct ReadingPhrase: View {
         .task(id: stage) {
             index = 0
             while true {
-                do { try await Task.sleep(for: .seconds(2.6)) } catch { return }
+                do { try await Task.sleep(for: .seconds(3.5)) } catch { return }
                 index += 1
             }
         }
@@ -44,11 +44,19 @@ struct ReadingPhrase: View {
 
     private var phrases: [LocalizedStringResource] {
         switch stage {
-        case .connecting: [.readingStarting]
-        case .followers where isFirstReading: [.phraseMeeting, .phraseFaces, .phraseCompany]
-        case .followers: [.phraseNew, .phraseLeft, .phraseFamiliar]
-        case .following: [.phraseFollowing, .phraseBack]
-        case .finishing: [.phraseAlmost]
+        case .connecting: [.readingStarting, .phraseOpening, .phrasePreparing]
+        case .followers where isFirstReading:
+            [
+                .phraseMeeting, .phraseFaces, .phraseCompany, .phrasePage, .phraseNames, .phraseCalm, .phrasePlaces,
+                .phraseCrowd,
+            ]
+        case .followers:
+            [
+                .phraseNew, .phraseLeft, .phraseFamiliar, .phraseCompare, .phrasePage, .phraseNews, .phraseCalm,
+                .phraseWatch,
+            ]
+        case .following: [.phraseFollowing, .phraseBack, .phraseSides, .phraseRemember, .phraseCrossing]
+        case .finishing: [.phraseAlmost, .phraseLast]
         }
     }
 }

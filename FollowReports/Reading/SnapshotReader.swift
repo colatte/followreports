@@ -6,11 +6,14 @@ struct ReadingProgress: Hashable, Sendable {
     let read: Int
     let expected: Int
 
-    /// Both lists count as one job, weighted by size.
-    let fraction: Double
-
     /// A few of the people who just came in.
     let faces: [Profile]
+
+    /// Both lists count as one job: a count that started again at the second
+    /// one looked like the reading had.
+    var total: Int { account.followerCount + account.followingCount }
+    var readInAll: Int { min(total, (list == .followers ? 0 : account.followerCount) + read) }
+    var fraction: Double { Double(readInAll) / Double(max(1, total)) }
 }
 
 enum ReadingError: Error, Hashable, Codable, Sendable {
@@ -45,8 +48,6 @@ struct SnapshotReader: Sendable {
         onProgress: @MainActor (ReadingProgress) -> Void
     ) async throws(ReadingError) -> [Profile] {
         let expected = list == .followers ? account.followerCount : account.followingCount
-        let alreadyRead = list == .followers ? 0 : account.followerCount
-        let total = max(1, account.followerCount + account.followingCount)
         var profiles: [Profile] = []
         var knownIDs = Set<String>()
         var usedCursors = Set<String>()
@@ -64,7 +65,6 @@ struct SnapshotReader: Sendable {
                     list: list,
                     read: profiles.count,
                     expected: expected,
-                    fraction: min(1, Double(alreadyRead + profiles.count) / Double(total)),
                     faces: Array(page.profiles.prefix(8))
                 )
             )
