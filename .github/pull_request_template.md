@@ -12,3 +12,5 @@
 <!-- What was not checked, and what is left for later. "Nothing" is an answer. -->
 
 <!-- Related issue: write "Refs #N". It closes when the release reaches main. -->
+
+- [ ] I accept the [license terms for contributions](https://github.com/colatte/followreports/blob/main/CONTRIBUTING.md#license-of-what-you-send).

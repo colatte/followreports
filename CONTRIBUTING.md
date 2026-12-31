@@ -53,4 +53,17 @@ list is short`. The settings behind this are in [.github/settings.sh](.github/se
    closes them only when they reach `main`.
 3. Tag the merge on `main` as `vX.Y.Z`, then bring `main` back to `dev` with a pull request.
 
-Contributions are licensed under the [GPL-3.0](LICENSE), like the rest of the app.
+## License of what you send
+
+Contributions are licensed under the [GPL-3.0](LICENSE), like the rest of the app. The
+App Store has terms of its own, which may conflict with the GPL, so the app can only be
+there if whoever wrote it allows that. By opening a pull request you state that:
+
+- you wrote the change, or have the right to send it under these terms;
+- besides the GPL-3.0, you give Victor, who publishes the app under Colatte, a
+  perpetual, irrevocable, worldwide, non-exclusive and royalty-free permission to use,
+  change and distribute your contribution as part of Follow Reports under other terms
+  too, including on the App Store and in paid versions.
+
+You keep the copyright to what you write. The permission is only Victor's: anyone else
+who distributes the app follows the GPL-3.0.
