@@ -38,6 +38,12 @@ enum PeopleGroup: Hashable {
         }
     }
 
+    /// A follower the list left out looks like someone who does not follow back.
+    func note(in archive: AccountArchive) -> LocalizedStringResource? {
+        guard self == .notFollowingBack, archive.leftOut > 0 else { return nil }
+        return .peopleLeftOut(count: archive.leftOut)
+    }
+
     var symbol: String {
         switch self {
         case .lost: "person.fill.xmark"

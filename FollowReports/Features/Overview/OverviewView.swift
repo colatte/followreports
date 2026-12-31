@@ -53,7 +53,7 @@ struct OverviewView: View {
                 }
             }
             .navigationDestination(for: PeopleGroup.self) { group in
-                PeopleListView(group: group, profiles: group.profiles(in: archive))
+                PeopleListView(group: group, profiles: group.profiles(in: archive), note: group.note(in: archive))
                     .navigationTransition(.zoom(sourceID: group, in: transition))
             }
         }
