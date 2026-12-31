@@ -62,7 +62,7 @@ enum InstagramTranslation {
             return .verificationRequired
         }
         if status == 401 || message == "login_required" || failure?.requireLogin == true { return .signedOut }
-        return .unexpectedResponse(status: status)
+        return status == 200 ? .unreadableAnswer : .unexpectedResponse(status: status)
     }
 }
 

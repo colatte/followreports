@@ -1,0 +1,48 @@
+name: CI
+
+# Pull requests only. A branch must be up to date to merge (.github/settings.sh),
+# so the merge lands the same tree this run checked.
+on:
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build & test
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      # Pinned: the image's default moves, and swift-format comes with Xcode.
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: xcodebuild -version
+
+      - name: Format
+        run: xcrun swift-format lint -s -r -p FollowReports FollowReportsTests
+
+      - name: Test
+        run: >
+          xcodebuild test
+          -project FollowReports.xcodeproj -scheme FollowReports
+          -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+
+      # The demo is `#if DEBUG`: only a Release build shows what people will run.
+      - name: Release build
+        run: >
+          xcodebuild build
+          -project FollowReports.xcodeproj -scheme FollowReports
+          -configuration Release -destination 'generic/platform=iOS'
+          CODE_SIGNING_ALLOWED=NO

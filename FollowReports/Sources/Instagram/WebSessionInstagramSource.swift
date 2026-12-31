@@ -3,7 +3,8 @@ import OSLog
 import WebKit
 
 /// Reads Instagram from inside a page on instagram.com, so the browser engine
-/// attaches the session by itself and the app never copies the cookie out.
+/// attaches the session by itself. The app looks for the cookie to know whether
+/// someone is signed in, and never keeps or sends its value.
 ///
 /// The methods repeat `@MainActor` because Swift 6.4 otherwise takes some of
 /// them as nonisolated, from the protocol, and refuses to compile.
@@ -22,11 +23,13 @@ final class WebSessionInstagramSource: InstagramSource {
     private static let log = Logger(subsystem: "com.colatte.followreports", category: "instagram")
 
     /// The token is the one the site keeps in the page for its own requests; it is not the session.
+    /// `no-store` keeps the lists out of the browser's cache, which is outside the encrypted
+    /// file. Clearing it afterwards is not enough: WebKit writes about a second after the answer.
     static let script = """
         const headers = { "X-IG-App-ID": appID, "X-Requested-With": "XMLHttpRequest" };
         const token = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1];
         if (token) headers["X-CSRFToken"] = token;
-        const response = await fetch(path, { headers, credentials: "include" });
+        const response = await fetch(path, { headers, credentials: "include", cache: "no-store" });
         const landedOnLogin = response.redirected && new URL(response.url).pathname.startsWith("/accounts/login");
         return { status: response.status, body: await response.text(), landedOnLogin };
         """
@@ -53,7 +56,7 @@ final class WebSessionInstagramSource: InstagramSource {
         let viewer = try await readAccount(id, on: page, needsCounts: false)
         Self.log.notice("home: status \(viewer.status), account found \(!viewer.body.isEmpty)")
         let username = try InstagramTranslation.account(from: viewer).username
-        guard let url = InstagramHost.profile(of: username, on: home) else { throw .unexpectedResponse(status: 0) }
+        guard let url = InstagramHost.profile(of: username, on: home) else { throw .unreadableAnswer }
         try await open(url, on: page)
         let profile = try await readAccount(id, on: page, needsCounts: true)
         Self.log.notice("profile: status \(profile.status), counts found \(!profile.body.isEmpty)")
@@ -96,7 +99,7 @@ final class WebSessionInstagramSource: InstagramSource {
         }
         guard let answer = result as? [String: Any], let status = answer["status"] as? Int,
             let body = answer["body"] as? String
-        else { throw .unexpectedResponse(status: 0) }
+        else { throw .unreadableAnswer }
         Self.log.notice("list: status \(status), \(body.utf8.count) bytes")
         return InstagramResponse(status: status, body: body, landedOnLogin: answer["landedOnLogin"] as? Bool ?? false)
     }
@@ -153,7 +156,7 @@ final class WebSessionInstagramSource: InstagramSource {
         }
         guard let answer = result as? [String: Any], let status = answer["status"] as? Int,
             let body = answer["body"] as? String
-        else { throw .unexpectedResponse(status: 0) }
+        else { throw .unreadableAnswer }
         return InstagramResponse(status: status, body: body)
     }
 }

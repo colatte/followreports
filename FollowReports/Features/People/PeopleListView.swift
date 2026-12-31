@@ -6,10 +6,11 @@ struct PeopleListView: View {
     let profiles: [Profile]
     /// The day the list is about, when it is about one.
     var period: String?
+    var note: LocalizedStringResource?
 
     var body: some View {
         let matches = profiles.filter { $0.matches(query) }
-        PeopleList(profiles: matches, heading: heading(count: matches.count))
+        PeopleList(profiles: matches, heading: heading(count: matches.count), note: note)
             .overlay {
                 if profiles.isEmpty {
                     ContentUnavailableView {
@@ -44,6 +45,7 @@ struct PeopleListView: View {
 struct PeopleList: View {
     let profiles: [Profile]
     var heading: Text?
+    var note: LocalizedStringResource?
 
     var body: some View {
         List {
@@ -53,6 +55,13 @@ struct PeopleList: View {
                     .foregroundStyle(.secondary)
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 0, trailing: 20))
+            }
+            if let note, !profiles.isEmpty {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 20))
             }
             ForEach(profiles) { profile in
                 ProfileRow(profile: profile)

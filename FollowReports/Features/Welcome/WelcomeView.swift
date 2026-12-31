@@ -68,6 +68,7 @@ struct WelcomeView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            PrivacyPolicyLink().font(.footnote)
             Button {
                 isSigningIn = true
             } label: {

@@ -89,7 +89,7 @@ import Testing
         #expect(await source.pageRequests == 0)
     }
 
-    @Test(arguments: [InstagramError.verificationRequired, .unexpectedResponse(status: 500)])
+    @Test(arguments: [InstagramError.verificationRequired, .unreadableAnswer, .unexpectedResponse(status: 500)])
     func otherRefusalsHoldTheAppButNotThePerson(error: InstagramError) async {
         let refused = source(0..<3)
         await refused.set(failure: error)

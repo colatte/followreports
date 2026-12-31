@@ -54,9 +54,63 @@ import Testing
         returned.record(.fixture(followers: 0..<5), for: .fixture(followers: 5))
         #expect(returned.changes.isEmpty)
 
-        archive.record(.fixture(followers: 1..<5), for: .fixture(followers: 5))
+        archive.record(
+            .fixture(followers: 1..<5, at: .distantPast + AccountArchive.confirmedAfter),
+            for: .fixture(followers: 5)
+        )
         #expect(archive.changes.map(\.kind) == [.lost])
         #expect(archive.latest.followers.count == 4)
+    }
+
+    /// The wait counts from the first reading that missed them, however many come in between.
+    @Test func readingsCloseTogetherDoNotConfirmALoss() {
+        let start = Date(timeIntervalSince1970: 0)
+        let wait = AccountArchive.confirmedAfter
+        var archive = AccountArchive(
+            account: .fixture(followers: 5),
+            firstReading: .fixture(followers: 0..<5, at: start)
+        )
+        for offset in [0, 60, wait / 2, wait - 1] {
+            archive.record(.fixture(followers: 1..<5, at: start + offset), for: .fixture(followers: 5))
+            #expect(archive.changes.isEmpty)
+        }
+        archive.record(.fixture(followers: 1..<5, at: start + wait), for: .fixture(followers: 5))
+        #expect(archive.changes.map(\.profile.id) == ["0"])
+    }
+
+    @Test func lossInDoubtIsReportedOnceInstagramsCountAgrees() {
+        var archive = AccountArchive(account: .fixture(followers: 5), firstReading: .fixture(followers: 0..<5))
+        archive.record(.fixture(followers: 1..<5), for: .fixture(followers: 5))
+        archive.record(.fixture(followers: 1..<5), for: .fixture(followers: 4))
+        #expect(archive.changes.map(\.profile.id) == ["0"])
+    }
+
+    @Test func onlyNotFollowingBackWarnsAboutFollowersLeftOut() {
+        let short = AccountArchive(account: .fixture(followers: 5), firstReading: .fixture(followers: 0..<3))
+        #expect(short.leftOut == 2)
+        #expect(PeopleGroup.notFollowingBack.note(in: short) != nil)
+        #expect(PeopleGroup.mutuals.note(in: short) == nil)
+        let whole = AccountArchive(account: .fixture(followers: 3), firstReading: .fixture(followers: 0..<3))
+        #expect(PeopleGroup.notFollowingBack.note(in: whole) == nil)
+    }
+
+    /// The count stays the same when one person comes back to the list and another drops out of it.
+    @Test func missingPersonIsDoubtfulWhenSomeoneElseTookTheirPlace() {
+        // Follower 5 was left out of the first list, and then 0 is.
+        var neverListed = AccountArchive(account: .fixture(followers: 6), firstReading: .fixture(followers: 0..<5))
+        neverListed.record(.fixture(followers: 1..<6), for: .fixture(followers: 6))
+        #expect(neverListed.profiles(.lost, since: .distantPast).isEmpty)
+
+        // Follower 0 is waiting to be confirmed and comes back, and then 4 is missing.
+        var waiting = AccountArchive(account: .fixture(followers: 5), firstReading: .fixture(followers: 0..<5))
+        waiting.record(.fixture(followers: 1..<5), for: .fixture(followers: 5))
+        waiting.record(.fixture(followers: 0..<4), for: .fixture(followers: 5))
+        #expect(waiting.changes.isEmpty)
+        waiting.record(
+            .fixture(followers: 0..<4, at: .distantPast + AccountArchive.confirmedAfter),
+            for: .fixture(followers: 5)
+        )
+        #expect(waiting.changes.map(\.profile.id) == ["4"])
     }
 
     @Test func lossThatInstagramsCountConfirmsIsReportedAtOnce() {
@@ -89,7 +143,9 @@ import Testing
 
     @Test func whoWasReportedGoneAndIsBackStopsBeingGone() {
         var archive = AccountArchive(account: .fixture(followers: 5), firstReading: .fixture(followers: 0..<5))
-        for _ in 0..<2 { archive.record(.fixture(followers: 1..<5), for: .fixture(followers: 5)) }
+        for date in [Date.distantPast, .distantPast + AccountArchive.confirmedAfter] {
+            archive.record(.fixture(followers: 1..<5, at: date), for: .fixture(followers: 5))
+        }
         #expect(archive.profiles(.lost, since: .distantPast).map(\.id) == ["0"])
         archive.record(.fixture(followers: 0..<5), for: .fixture(followers: 5))
         #expect(archive.profiles(.lost, since: .distantPast).isEmpty)
