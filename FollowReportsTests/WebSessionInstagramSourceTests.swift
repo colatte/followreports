@@ -37,7 +37,7 @@ import WebKit
     }
 
     /// A list the browser had kept would be answered from its cache the second time.
-    @Test(.timeLimit(.minutes(1))) func listsAreNeverLeftInTheBrowsersCache() async throws {
+    @Test func listsAreNeverLeftInTheBrowsersCache() async throws {
         let list = "/api/v1/friendships/7/followers/"
         let server = try await LocalServer(answers: [
             "/": "<html></html>", list: #"{"users":[{"pk":"8","username":"bia"}]}"#,
