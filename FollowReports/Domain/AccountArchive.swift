@@ -29,11 +29,13 @@ struct AccountArchive: Hashable, Codable, Sendable {
     mutating func record(_ snapshot: Snapshot, for account: Account) {
         let waiting = missingSince ?? [:]
         let found = FollowerChange.between(latest, snapshot)
-        // Instagram's own count says how many people a list left out. When that
-        // number grows, someone missing may be one of them.
+        // Instagram's own count says how many people a list left out. Whoever shows
+        // up now may have been one of them, and someone missing may have taken
+        // their place without the number growing.
         let leftOutBefore = self.account.followerCount - (latest.followers.count - waiting.count)
         let leftOutNow = account.followerCount - snapshot.followers.count
-        let isDoubtful = leftOutNow > max(0, leftOutBefore)
+        let shownNow = found.count { $0.kind == .gained } + snapshot.followers.count { waiting[$0.id] != nil }
+        let isDoubtful = leftOutNow > max(0, leftOutBefore - shownNow)
 
         let doubts = found.filter { change in
             guard change.kind == .lost else { return false }

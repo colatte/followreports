@@ -27,5 +27,7 @@ enum InstagramError: Error, Hashable, Codable, Sendable {
     case verificationRequired
     case rateLimited
     case unreachable
+    /// The answer came through but made no sense.
+    case unreadableAnswer
     case unexpectedResponse(status: Int)
 }

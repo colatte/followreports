@@ -27,8 +27,14 @@ JSON
 done
 
 # SECURITY.md points here.
-if [ "$(gh api "repos/$repo" --jq .visibility)" = public ]; then
-  gh api --silent -X PUT "repos/$repo/private-vulnerability-reporting"
-else
-  echo "Not public yet: run this again once it is, to turn on private vulnerability reports."
-fi
+gh api --silent -X PUT "repos/$repo/private-vulnerability-reporting"
+
+# A push that carries a key is refused before it becomes public.
+gh api --silent -X PATCH "repos/$repo" --input - <<'JSON'
+{
+  "security_and_analysis": {
+    "secret_scanning": { "status": "enabled" },
+    "secret_scanning_push_protection": { "status": "enabled" }
+  }
+}
+JSON

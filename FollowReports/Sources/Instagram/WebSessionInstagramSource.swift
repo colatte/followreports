@@ -19,16 +19,17 @@ final class WebSessionInstagramSource: InstagramSource {
     /// The public identifier Instagram's own website sends when it is open on an iPhone.
     private static let webAppID = "1217981644879628"
     private static let pageSize = "50"
-    private static let cacheTypes: Set = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache]
     /// Steps and statuses only: never who the account is.
     private static let log = Logger(subsystem: "com.colatte.followreports", category: "instagram")
 
     /// The token is the one the site keeps in the page for its own requests; it is not the session.
+    /// `no-store` keeps the lists out of the browser's cache, which is outside the encrypted
+    /// file. Clearing it afterwards is not enough: WebKit writes about a second after the answer.
     static let script = """
         const headers = { "X-IG-App-ID": appID, "X-Requested-With": "XMLHttpRequest" };
         const token = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1];
         if (token) headers["X-CSRFToken"] = token;
-        const response = await fetch(path, { headers, credentials: "include" });
+        const response = await fetch(path, { headers, credentials: "include", cache: "no-store" });
         const landedOnLogin = response.redirected && new URL(response.url).pathname.startsWith("/accounts/login");
         return { status: response.status, body: await response.text(), landedOnLogin };
         """
@@ -55,7 +56,7 @@ final class WebSessionInstagramSource: InstagramSource {
         let viewer = try await readAccount(id, on: page, needsCounts: false)
         Self.log.notice("home: status \(viewer.status), account found \(!viewer.body.isEmpty)")
         let username = try InstagramTranslation.account(from: viewer).username
-        guard let url = InstagramHost.profile(of: username, on: home) else { throw .unexpectedResponse(status: 0) }
+        guard let url = InstagramHost.profile(of: username, on: home) else { throw .unreadableAnswer }
         try await open(url, on: page)
         let profile = try await readAccount(id, on: page, needsCounts: true)
         Self.log.notice("profile: status \(profile.status), counts found \(!profile.body.isEmpty)")
@@ -75,11 +76,7 @@ final class WebSessionInstagramSource: InstagramSource {
     }
 
     /// The page is the real site, which would go on working in the background.
-    /// What it cached may hold the lists, outside the encrypted file.
-    @MainActor func endReading() async {
-        page = nil
-        await dataStore.removeData(ofTypes: Self.cacheTypes, modifiedSince: .distantPast)
-    }
+    @MainActor func endReading() async { page = nil }
 
     @MainActor func signOut() async {
         page = nil
@@ -102,7 +99,7 @@ final class WebSessionInstagramSource: InstagramSource {
         }
         guard let answer = result as? [String: Any], let status = answer["status"] as? Int,
             let body = answer["body"] as? String
-        else { throw .unexpectedResponse(status: 0) }
+        else { throw .unreadableAnswer }
         Self.log.notice("list: status \(status), \(body.utf8.count) bytes")
         return InstagramResponse(status: status, body: body, landedOnLogin: answer["landedOnLogin"] as? Bool ?? false)
     }
@@ -159,7 +156,7 @@ final class WebSessionInstagramSource: InstagramSource {
         }
         guard let answer = result as? [String: Any], let status = answer["status"] as? Int,
             let body = answer["body"] as? String
-        else { throw .unexpectedResponse(status: 0) }
+        else { throw .unreadableAnswer }
         return InstagramResponse(status: status, body: body)
     }
 }

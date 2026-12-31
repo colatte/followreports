@@ -41,7 +41,7 @@ import WebKit
 
     @Test func accountWithoutCountsIsRefused() {
         let body = #"{"user":{"pk":7,"username":"ana"}}"#
-        #expect(throws: InstagramError.unexpectedResponse(status: 200)) {
+        #expect(throws: InstagramError.unreadableAnswer) {
             try InstagramTranslation.account(from: InstagramResponse(status: 200, body: body))
         }
     }
@@ -153,7 +153,7 @@ import WebKit
     @MainActor @Test func profileWithoutCountsIsRefused() async throws {
         let html = #"<script type="application/json">{"viewer":{"id":"7","username":"ana"}}</script>"#
         let response = try await readAccount(html: html, needsCounts: true)
-        #expect(throws: InstagramError.unexpectedResponse(status: 200)) {
+        #expect(throws: InstagramError.unreadableAnswer) {
             try InstagramTranslation.account(from: response)
         }
     }
@@ -177,7 +177,7 @@ import WebKit
             </script>
             """
         let response = try await readAccount(html: html, needsCounts: true)
-        #expect(throws: InstagramError.unexpectedResponse(status: 200)) {
+        #expect(throws: InstagramError.unreadableAnswer) {
             try InstagramTranslation.account(from: response)
         }
     }
@@ -204,7 +204,7 @@ import WebKit
         (401, #"{"message":"Please wait a few minutes before you try again.","require_login":true}"#, .rateLimited),
         (401, #"{"message":"login_required"}"#, .signedOut),
         (400, #"{"message":"checkpoint_required"}"#, .verificationRequired),
-        (200, "<html></html>", .unexpectedResponse(status: 200)),
+        (200, "<html></html>", .unreadableAnswer),
         (500, "", .unexpectedResponse(status: 500)),
     ])
     func namesEachRefusal(status: Int, body: String, expected: InstagramError) {

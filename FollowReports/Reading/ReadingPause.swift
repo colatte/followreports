@@ -14,7 +14,8 @@ struct ReadingPause: Hashable, Codable, Sendable {
     init?(after failure: ReadingFailure, now: Date = .now) {
         switch failure {
         case .reading(.instagram(.rateLimited)), .reading(.instagram(.verificationRequired)),
-            .reading(.instagram(.unexpectedResponse)), .reading(.incomplete), .storage:
+            .reading(.instagram(.unreadableAnswer)), .reading(.instagram(.unexpectedResponse)),
+            .reading(.incomplete), .storage:
             self.failure = failure
             end = now.addingTimeInterval(Self.length)
         case .reading(.instagram(.signedOut)), .reading(.instagram(.unreachable)), .reading(.cancelled),

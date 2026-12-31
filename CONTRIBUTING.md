@@ -35,7 +35,8 @@ Compiler warnings are errors.
 
 ## Branches
 
-- `main` holds what was released.
+- `main` is what people see first. It changes with a release, and before the first
+  one it follows `dev`.
 - `dev` is where work comes together. Branch from it and open the pull request to it.
 - Name the branch for what it does: `feature/`, `fix/`, `docs/` or `chore/`, then a
   few words with hyphens.

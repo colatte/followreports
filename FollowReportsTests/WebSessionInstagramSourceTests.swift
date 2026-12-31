@@ -36,41 +36,47 @@ import WebKit
         await source.endReading()
     }
 
-    /// The real store keeps what the site lets it cache, and that may be the lists.
-    @Test(.timeLimit(.minutes(1))) func endingAReadingLeavesNothingInTheDiskCache() async throws {
+    /// A list the browser had kept would be answered from its cache the second time.
+    @Test func listsAreNeverLeftInTheBrowsersCache() async throws {
+        let list = "/api/v1/friendships/7/followers/"
         let server = try await LocalServer(answers: [
-            "/": "<html></html>",
-            "/api/v1/friendships/7/followers/": #"{"users":[{"pk":"8","username":"bia"}]}"#,
+            "/": "<html></html>", list: #"{"users":[{"pk":"8","username":"bia"}]}"#,
         ])
         defer { server.stop() }
-        let storeID = UUID()
-        let store = WKWebsiteDataStore(forIdentifier: storeID)
         var configuration = WebPage.Configuration()
-        configuration.websiteDataStore = store
+        // On disk, because one in memory caches nothing and would prove nothing. Always the
+        // same one, so that runs do not pile up in the simulator.
+        let storeID = try #require(UUID(uuidString: "5E1F0C7A-3B0D-4C56-9E0B-0F1E2D3C4B5A"))
+        configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: storeID)
         let source = WebSessionInstagramSource(home: server.home, configuration: configuration)
-        func cached() async -> Int { await store.dataRecords(ofTypes: [WKWebsiteDataTypeDiskCache]).count }
-
-        _ = try await source.page(of: .followers, accountID: "7", after: nil)
-        // Written a moment after the answer; without this the check below would prove nothing.
-        while await cached() == 0 { try await Task.sleep(for: .milliseconds(100)) }
-        await source.endReading()
-        #expect(await cached() == 0)
+        for _ in 0..<2 { _ = try await source.page(of: .followers, accountID: "7", after: nil) }
+        #expect(server.requested.count(of: list) == 2)
     }
+}
+
+/// `Mutex` cannot be captured by the listener's closures; a class that holds one can.
+private final class Requests: Sendable {
+    private let paths = Mutex<[String]>([])
+    func add(_ path: String) { paths.withLock { $0.append(path) } }
+    func count(of path: String) -> Int { paths.withLock { $0.count { $0 == path } } }
 }
 
 /// Answers on this machine over HTTP: WebKit caches nothing from a scheme of its own.
 private final class LocalServer: Sendable {
     let home: URL
+    let requested: Requests
     private let listener: NWListener
 
     init(answers: [String: String]) async throws {
         let listener = try NWListener(using: .tcp, on: .any)
+        let requested = Requests()
         listener.newConnectionHandler = { connection in
             connection.start(queue: .global())
             connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, _, _ in
                 let target =
                     String(decoding: data ?? Data(), as: UTF8.self).split(separator: " ").dropFirst().first ?? ""
                 let path = String(target.prefix { $0 != "?" })
+                requested.add(path)
                 let body = answers[path] ?? ""
                 let head = [
                     "HTTP/1.1 \(answers[path] == nil ? 404 : 200) OK",
@@ -84,6 +90,7 @@ private final class LocalServer: Sendable {
         listener.start(queue: .global())
         while listener.port == nil || listener.port == .any { try await Task.sleep(for: .milliseconds(10)) }
         self.listener = listener
+        self.requested = requested
         home = try #require(URL(string: "http://localhost:\(listener.port?.rawValue ?? 0)/"))
     }
 
