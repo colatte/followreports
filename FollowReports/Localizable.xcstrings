@@ -834,6 +834,40 @@
         }
       }
     },
+    "privacyPolicy.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de Privacidade"
+          }
+        }
+      }
+    },
+    "privacyPolicy.address": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://colatte.github.io/followreports/privacy/"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://colatte.github.io/followreports/pt-br/privacy/"
+          }
+        }
+      }
+    },
     "settings.privacy.session": {
       "extractionState": "manual",
       "localizations": {

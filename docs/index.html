@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Follow Reports: who unfollowed you on Instagram</title>
+<meta name="description" content="See who's new and who left on Instagram. Your lists never leave your iPhone. Free and open source.">
+<meta name="author" content="Victor, under Colatte">
+<meta name="theme-color" content="#8B55FF">
+<link rel="canonical" href="https://colatte.github.io/followreports/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Follow Reports">
+<meta property="og:title" content="Who unfollowed you?">
+<meta property="og:description" content="See who's new and who left on Instagram. Your lists never leave your iPhone.">
+<meta property="og:url" content="https://colatte.github.io/followreports/">
+<meta property="og:image" content="https://colatte.github.io/followreports/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="top">
+  <nav class="nav wrap" aria-label="Follow Reports">
+    <a class="brand" href="./"><img src="assets/icon.webp" alt="" width="256" height="256">Follow Reports</a>
+    <a class="deep" href="#lists">Your lists</a>
+    <a class="deep" href="#questions">Questions</a>
+    <a href="privacy/">Privacy</a>
+  </nav>
+  <header class="hero">
+    <div class="wrap">
+      <h1>Who unfollowed you?</h1>
+      <p class="lead">See who’s new and who left on Instagram. Your lists never leave your iPhone, and your password stays yours.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/colatte/followreports">See it on GitHub</a>
+      </div>
+      <p class="meta">Free and open source. Not on the App Store yet.</p>
+    </div>
+    <div class="stage">
+      <img class="phone" src="images/overview.webp" alt="The Overview: followers and following, who left and who arrived in the last 30 days" width="640" height="1391">
+      <div class="row left" aria-hidden="true"><img src="assets/theo.webp" alt="" width="160" height="160"><i>−</i><p><b>theo.nogueira</b>Unfollowed you</p></div>
+      <div class="row new" aria-hidden="true"><img src="assets/marina.webp" alt="" width="160" height="160"><i>+</i><p><b>marina.duarte</b>Started following you</p></div>
+    </div>
+  </header>
+</div>
+
+<main class="sheet">
+  <div class="wrap">
+    <div class="card notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.6 20h18.8L12 3.5ZM12 10v4.6M12 17.4v.1"/></svg>
+      <div>
+        <h3>Using it could limit your account</h3>
+        <p>Instagram does not allow apps like this one. The app says so before you sign in, and so do we. It is not affiliated with Instagram or Meta.</p>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Who left. Who’s new.</h2>
+      <p class="lead">Each time it reads your followers, the app compares them with the last time and tells you what changed.</p>
+      <div class="pair">
+        <article class="card tile">
+          <div><h3>By name</h3><p>Everyone who left in the last 30 days, in one list. Tap anyone to open their profile on Instagram.</p></div>
+          <figure class="shot"><img src="images/unfollowed.webp" alt="The Unfollowed You list" width="560" height="1218" loading="lazy"></figure>
+        </article>
+        <article class="card tile">
+          <div><h3>By day</h3><p>What each reading found: who unfollowed you, and who started following.</p></div>
+          <figure class="shot"><img src="images/activity.webp" alt="The Activity screen, day by day" width="560" height="1218" loading="lazy"></figure>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="lists">
+    <div class="wrap both">
+      <svg class="venn" id="venn" viewBox="130 130 764 764" role="img" aria-label="Two circles that overlap: 36 people you follow who don't follow you back, 96 followers you don't follow back, and 144 in both">
+        <g class="a"><circle cx="410" cy="614" r="250" fill="#6D3BF5"/><text x="300" y="754" fill="#fff">36</text></g>
+        <g class="b"><circle cx="614" cy="410" r="250" fill="#FF5C7A"/><text x="726" y="330" fill="#2B0716">96</text></g>
+        <g class="lens"><path fill="#E3D3FF" d="M656.4 656.4A250 250 0 0 1 367.6 367.6A250 250 0 0 1 656.4 656.4Z"/><text x="510" y="543" fill="#2A1070">144</text></g>
+      </svg>
+      <div>
+        <h2>Both sides of the list.</h2>
+        <p class="lead">Who you follow, who follows you, and where the two meet. Search finds anyone, by name or username.</p>
+        <ul class="key">
+          <li><i style="background:#6D3BF5"></i><div><b>Not following you back</b><span>You follow them. They don’t follow you.</span></div></li>
+          <li><i style="background:#E3D3FF;box-shadow:inset 0 0 0 1px #A98BFF"></i><div><b>You follow each other</b><span>On both lists.</span></div></li>
+          <li><i style="background:#FF5C7A"></i><div><b>You don’t follow back</b><span>They follow you. You don’t follow them.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>First, a full count.</h2>
+      <p class="lead">Changes start with the second reading, when there is something to compare.</p>
+      <ol class="steps">
+        <li class="card"><span class="n">1</span><h3>Sign in</h3><p>On Instagram’s own page. The app never sees your password.</p></li>
+        <li class="card"><span class="n">2</span><h3>Let it count</h3><p>It goes through both lists, page by page. It can take a few minutes, with the app open.</p></li>
+        <li class="card"><span class="n">3</span><h3>Come back later</h3><p>Open the app after 12 hours and it reads again by itself. Or ask whenever you like.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <div class="promise">
+        <h2>We can’t see your lists.</h2>
+        <dl>
+          <div><dt>No server</dt><dd>Your lists and history stay in a file on your iPhone, encrypted while it is locked and left out of backups.</dd></div>
+          <div><dt>No analytics, no ads</dt><dd>The app doesn’t track you, and there is no account to create with us.</dd></div>
+          <div><dt>It only reads</dt><dd>It can’t follow, unfollow or post for you. There is no code for it, and anyone can check.</dd></div>
+        </dl>
+        <a class="btn" href="privacy/">Read the privacy policy</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="card faq">
+        <details><summary>Can Instagram limit my account?</summary><p>Yes. Instagram does not allow apps like this one, and nothing here can promise it won’t. If it starts limiting access, the app reads nothing for 6 hours, even if you ask, because insisting may make it worse.</p></details>
+        <details><summary>Someone left days ago. Why does it say today?</summary><p>Instagram doesn’t say when it happened, so a change gets the date of the reading that found it. The app reads only while it is open.</p></details>
+        <details><summary>Does “Unfollowed You” always mean they unfollowed me?</summary><p>It means they are no longer among your followers. Someone you removed looks the same, and so may someone who blocked you or closed their account.</p></details>
+        <details><summary>Which iPhones does it run on?</summary><p>Any iPhone with iOS 26.1 or later. The app is in English and Brazilian Portuguese.</p></details>
+        <details><summary>How do I get it today?</summary><p>It is not on the App Store yet. The code is public, and the <a href="https://github.com/colatte/followreports#readme">README</a> says how to run it from Xcode.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a href="privacy/">Privacy</a>
+      <a href="https://github.com/colatte/followreports">GitHub</a>
+      <a href="https://github.com/colatte/followreports/blob/main/LICENSE">GPL-3.0</a>
+      <span class="by">Made by Victor, under <a href="https://colatte.io">Colatte</a></span>
+    </div>
+    <p>Not affiliated with Instagram or Meta. The people in the pictures are made up.</p>
+  </div>
+</footer>
+<script>
+  // The circles start apart only where this script is there to bring them together.
+  const venn = document.getElementById("venn");
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    venn.classList.add("apart");
+    new IntersectionObserver((entries, observer) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      venn.classList.remove("apart");
+      observer.disconnect();
+    }, { threshold: 0.45 }).observe(venn);
+  }
+</script>
+</body>
+</html>

@@ -83,11 +83,12 @@ stay in a file on your iPhone, encrypted while it is locked and left out of
 backups. The app can't follow, unfollow or post for you: there is no code for it.
 
 It never reads your password. It checks that you are signed in, and never keeps
-or sends the session. Found a problem? [SECURITY.md](SECURITY.md) says how to
+or sends the session. The [privacy policy](https://colatte.github.io/followreports/privacy/)
+has the details. Found a problem? [SECURITY.md](SECURITY.md) says how to
 report it in private.
 
 <p align="center">
-  <img src="docs/images/privacy.webp" width="480" alt="The Privacy card in Settings: lists stay on this iPhone, you sign in on Instagram's page, the app can't act for you">
+  <img src="docs/images/privacy.webp" width="480" alt="The Privacy card in Settings: lists stay on this iPhone, you sign in on Instagram's page, the app can't act for you, and the link to the privacy policy">
 </p>
 
 ## Questions
@@ -178,8 +179,8 @@ app without an Instagram account, add `-demo` to the scheme's launch arguments.
 
 ## License and thanks
 
-Follow Reports is free software under the **GNU General Public License v3.0**;
-see [LICENSE](LICENSE).
+Copyright © 2026 Victor, under Colatte. Follow Reports is free software under the
+**GNU General Public License v3.0**; see [LICENSE](LICENSE).
 
 The photos in `FollowReports/DesignSystem/Portraits` are not covered by it. They
 come from Unsplash under the [Unsplash License](https://unsplash.com/license):
