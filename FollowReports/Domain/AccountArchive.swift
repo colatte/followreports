@@ -29,7 +29,8 @@ struct AccountArchive: Hashable, Codable, Sendable {
 
         let doubts = found.filter { $0.kind == .lost && isDoubtful && !unconfirmed.contains($0.profile.id) }
         let doubtful = Set(doubts.map(\.profile.id))
-        changes = found.filter { $0.kind == .gained || !doubtful.contains($0.profile.id) } + changes
+        let silent = doubtful.union(leftOutUntilNow(among: found, leftOutNow: leftOutNow))
+        changes = found.filter { !silent.contains($0.profile.id) } + changes
         latest = Snapshot(
             takenAt: snapshot.takenAt,
             followers: snapshot.followers + doubts.map(\.profile),
@@ -37,6 +38,16 @@ struct AccountArchive: Hashable, Codable, Sendable {
         )
         self.unconfirmed = doubtful
         self.account = account
+    }
+
+    /// People a list left out look new once it shows them. They are taken for
+    /// that only when they explain every arrival: in a mix, nothing says who is who.
+    private func leftOutUntilNow(among found: [FollowerChange], leftOutNow: Int) -> Set<String> {
+        let gone = Set(profiles(.lost, since: .distantPast).map(\.id))
+        let gained = found.filter { $0.kind == .gained }.map(\.profile.id)
+        let arrivals = gained.filter { !gone.contains($0) }
+        let reappeared = account.followerCount - latest.followers.count - max(0, leftOutNow)
+        return gained.count <= reappeared ? Set(arrivals) : []
     }
 
     /// Each person by their last change only: whoever came back is not gone.

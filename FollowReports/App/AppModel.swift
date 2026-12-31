@@ -90,7 +90,10 @@ final class AppModel {
         }
         pausedUntil = nil
         // Its own task: a pull-to-refresh that ends must not cancel the reading.
-        let task = Task { await read(accountID: accountID) }
+        let task = Task {
+            await read(accountID: accountID)
+            await source.endReading()
+        }
         readingTask = task
         await task.value
         readingTask = nil

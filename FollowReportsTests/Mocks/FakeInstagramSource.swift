@@ -9,6 +9,7 @@ actor FakeInstagramSource: InstagramSource {
     var pages: [ProfileList: [ProfilePage]]
     var failure: InstagramError?
     private(set) var pageRequests = 0
+    private(set) var endedReadings = 0
 
     init(
         accountID: String? = "me",
@@ -32,6 +33,7 @@ actor FakeInstagramSource: InstagramSource {
     func set(failure: InstagramError?) { self.failure = failure }
 
     func signedInAccountID() -> String? { accountID }
+    func endReading() { endedReadings += 1 }
     func signOut() { accountID = nil }
 
     func account(id: String) throws(InstagramError) -> Account {

@@ -62,6 +62,7 @@
             }
         }
 
+        func endReading() async {}
         func signOut() async { isSignedIn = false }
 
         func page(

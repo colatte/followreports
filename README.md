@@ -3,7 +3,8 @@
 See who follows and unfollows you on Instagram, on your iPhone and nowhere else.
 
 - **No server.** Lists and history are kept in a file on the device, encrypted
-  while it is locked and left out of backups. Photos are never written to disk.
+  while it is locked and left out of backups. The app never writes the photos in
+  your lists to disk.
 - **No password.** You sign in on Instagram's own page. The app never reads the
   password, and never copies the session cookie out of the browser storage.
 - **Read-only.** There is no code here to follow, unfollow or post.
@@ -30,8 +31,10 @@ failure. The unit tests also run on made-up people, never on a signed-in account
 
 ## How it works
 
-`WebSessionInstagramSource` calls Instagram's undocumented web endpoints from
-inside a page on instagram.com, so the browser attaches the session by itself.
+`WebSessionInstagramSource` opens the person's profile on instagram.com out of
+sight and takes the name and the counts from what the page loads. It calls the
+site's undocumented web endpoints for the lists from inside that page, so the
+browser attaches the session by itself. The page is closed when the reading ends.
 `SnapshotReader` walks both lists one page per second and refuses a list that
 came back short, because comparing it would report people as gone who never
 left. `AccountArchive` compares each reading with the previous one. When someone

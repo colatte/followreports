@@ -66,6 +66,35 @@ import Testing
         #expect(archive.changes.map(\.profile.id) == ["0"])
     }
 
+    @Test func followerWhoWasLeftOutOfTheListIsNotNew() {
+        var archive = AccountArchive(account: .fixture(followers: 5), firstReading: .fixture(followers: 0..<3))
+        archive.record(.fixture(followers: 0..<5), for: .fixture(followers: 5))
+        #expect(archive.changes.isEmpty)
+        #expect(archive.latest.followers.count == 5)
+    }
+
+    @Test func arrivalIsReportedWhenInstagramsCountFallsBehindTheList() {
+        var archive = AccountArchive(account: .fixture(followers: 3), firstReading: .fixture(followers: 0..<3))
+        archive.record(.fixture(followers: 0..<4), for: .fixture(followers: 3))
+        #expect(archive.changes.map(\.profile.id) == ["3"])
+    }
+
+    @Test func arrivalIsNotTakenForSomeoneStillUnconfirmed() {
+        var archive = AccountArchive(account: .fixture(followers: 5), firstReading: .fixture(followers: 0..<5))
+        archive.record(.fixture(followers: 1..<5), for: .fixture(followers: 5))
+        archive.record(.fixture(followers: 1..<6), for: .fixture(followers: 5))
+        #expect(archive.profiles(.lost, since: .distantPast).map(\.id) == ["0"])
+        #expect(archive.profiles(.gained, since: .distantPast).map(\.id) == ["5"])
+    }
+
+    @Test func whoWasReportedGoneAndIsBackStopsBeingGone() {
+        var archive = AccountArchive(account: .fixture(followers: 5), firstReading: .fixture(followers: 0..<5))
+        for _ in 0..<2 { archive.record(.fixture(followers: 1..<5), for: .fixture(followers: 5)) }
+        #expect(archive.profiles(.lost, since: .distantPast).map(\.id) == ["0"])
+        archive.record(.fixture(followers: 0..<5), for: .fixture(followers: 5))
+        #expect(archive.profiles(.lost, since: .distantPast).isEmpty)
+    }
+
     @Test func activityGroupsByDayNewestFirstAndListsEachPersonOnce() throws {
         let calendar = Calendar(identifier: .gregorian)
         let first = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_000_000_000))

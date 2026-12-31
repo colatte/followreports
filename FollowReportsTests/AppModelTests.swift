@@ -62,6 +62,16 @@ import Testing
         #expect(model.archive == before)
     }
 
+    @Test func everyReadingIsEndedWholeOrNot() async {
+        let source = source(0..<3)
+        let model = model(source, FakeArchiveStore())
+        await model.resume()
+        #expect(await source.endedReadings == 1)
+        await source.set(failure: .unreachable)
+        await model.refresh()
+        #expect(await source.endedReadings == 2)
+    }
+
     @Test func limitPausesEveryReadingEvenAfterRelaunchAndForAnotherAccount() async {
         let refused = source(0..<3)
         await refused.set(failure: .rateLimited)

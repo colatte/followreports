@@ -17,6 +17,8 @@ protocol InstagramSource: Sendable {
     func account(id: String) async throws(InstagramError) -> Account
     func page(of list: ProfileList, accountID: String, after cursor: String?) async throws(InstagramError)
         -> ProfilePage
+    /// Called after every reading, whole or not.
+    func endReading() async
     func signOut() async
 }
 

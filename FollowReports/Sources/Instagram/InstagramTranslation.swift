@@ -32,6 +32,14 @@ enum InstagramTranslation {
         )
     }
 
+    /// Asked for its home page, Instagram sends the person elsewhere when something is pending.
+    static func refusal(landingOn url: URL?) -> InstagramError? {
+        let path = url?.path() ?? ""
+        if path.hasPrefix("/accounts/login") { return .signedOut }
+        if path.hasPrefix("/challenge") || path.hasPrefix("/auth_platform") { return .verificationRequired }
+        return nil
+    }
+
     private static func decode<Payload: Decodable>(
         _ type: Payload.Type,
         from response: InstagramResponse

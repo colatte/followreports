@@ -23,9 +23,10 @@ struct ReadingPause: Hashable, Codable, Sendable {
         }
     }
 
-    /// Being limited holds the person back too, and outlasts a change of account:
-    /// it has also hit a second account on the same connection. After the other
-    /// failures only the app waits; the person may try whenever they like.
+    /// Being limited holds the person back too, because insisting may make it worse,
+    /// and outlasts a change of account: Instagram does not say whether it limits
+    /// the account or the connection. After the other failures only the app waits;
+    /// the person may try whenever they like.
     var isForEveryone: Bool { failure == .reading(.instagram(.rateLimited)) }
 
     func isActive(at now: Date = .now) -> Bool {
