@@ -36,4 +36,13 @@ to start from the first reading, or `-fail` and one of these to see that failure
 `signedOut`, `verification`, `rateLimited`, `offline`, `unexpected`, `incomplete` or
 `unreadable`.
 
-The pictures in the README are captures of the demo, in `docs/images`.
+The pictures in the README and on the site are captures of the demo, in `docs/images`.
+
+## The site and the privacy policy
+
+GitHub Pages serves this folder, from `main`, at https://colatte.github.io/followreports/.
+The app links to the policy, and so will the App Store, so its two addresses must not
+change: `privacy/` and `pt-br/privacy/`.
+
+A change in what the app keeps, sends or deletes changes the policy too, in both
+languages, with a new date at the top.

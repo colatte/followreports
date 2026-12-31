@@ -14,9 +14,10 @@ struct SettingsView: View {
                 VStack(spacing: 14) {
                     header.padding(.bottom, 8)
                     Card(title: Text(.settingsPrivacy)) {
-                        row(.settingsPrivacyData, symbol: "iphone")
-                        row(.settingsPrivacySession, symbol: "key")
-                        row(.settingsPrivacyReadOnly, symbol: "eye")
+                        row("iphone") { Text(.settingsPrivacyData) }
+                        row("key") { Text(.settingsPrivacySession) }
+                        row("eye") { Text(.settingsPrivacyReadOnly) }
+                        row("doc.text") { PrivacyPolicyLink() }
                     }
                     anotherAccountButton
                     signOutButton
@@ -114,13 +115,13 @@ struct SettingsView: View {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
-    private func row(_ text: LocalizedStringResource, symbol: String) -> some View {
+    private func row(_ symbol: String, @ViewBuilder content: () -> some View) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             Image(systemName: symbol)
                 .foregroundStyle(.secondary)
                 .frame(width: 24)
                 .accessibilityHidden(true)
-            Text(text).font(.callout)
+            content().font(.callout)
         }
     }
 
