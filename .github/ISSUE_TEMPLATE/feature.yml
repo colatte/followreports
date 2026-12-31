@@ -1,0 +1,18 @@
+name: Idea
+description: Something the app does not do, and maybe should.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What appears, where and when, from the point of view of whoever uses the app.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it belongs here
+      description: The app has no server, never reads the password and never acts on the account. An idea that breaks one of these does not fit.
+    validations:
+      required: true

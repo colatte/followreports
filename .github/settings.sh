@@ -1,0 +1,34 @@
+#!/bin/sh
+# The GitHub settings that are not in the tree. Needs `gh` signed in as an admin
+# and both branches on GitHub. Every call sets the whole state, so running it
+# again changes nothing.
+set -eu
+repo=colatte/followreports
+
+# Merge commits only: the commits on dev are written to tell the change.
+gh api --silent -X PATCH "repos/$repo" \
+  -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false \
+  -F delete_branch_on_merge=true -F has_wiki=false
+
+# `enforce_admins` makes the rules hold for the owner too. No approval is
+# required while there is one maintainer.
+for branch in main dev; do
+  gh api --silent -X PUT "repos/$repo/branches/$branch/protection" --input - <<'JSON'
+{
+  "required_status_checks": { "strict": true, "contexts": ["Build & test"] },
+  "enforce_admins": true,
+  "required_pull_request_reviews": { "required_approving_review_count": 0 },
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false,
+  "required_conversation_resolution": true
+}
+JSON
+done
+
+# SECURITY.md points here.
+if [ "$(gh api "repos/$repo" --jq .visibility)" = public ]; then
+  gh api --silent -X PUT "repos/$repo/private-vulnerability-reporting"
+else
+  echo "Not public yet: run this again once it is, to turn on private vulnerability reports."
+fi

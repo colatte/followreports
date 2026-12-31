@@ -3,7 +3,8 @@ import OSLog
 import WebKit
 
 /// Reads Instagram from inside a page on instagram.com, so the browser engine
-/// attaches the session by itself and the app never copies the cookie out.
+/// attaches the session by itself. The app looks for the cookie to know whether
+/// someone is signed in, and never keeps or sends its value.
 ///
 /// The methods repeat `@MainActor` because Swift 6.4 otherwise takes some of
 /// them as nonisolated, from the protocol, and refuses to compile.
@@ -18,6 +19,7 @@ final class WebSessionInstagramSource: InstagramSource {
     /// The public identifier Instagram's own website sends when it is open on an iPhone.
     private static let webAppID = "1217981644879628"
     private static let pageSize = "50"
+    private static let cacheTypes: Set = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache]
     /// Steps and statuses only: never who the account is.
     private static let log = Logger(subsystem: "com.colatte.followreports", category: "instagram")
 
@@ -73,7 +75,11 @@ final class WebSessionInstagramSource: InstagramSource {
     }
 
     /// The page is the real site, which would go on working in the background.
-    @MainActor func endReading() async { page = nil }
+    /// What it cached may hold the lists, outside the encrypted file.
+    @MainActor func endReading() async {
+        page = nil
+        await dataStore.removeData(ofTypes: Self.cacheTypes, modifiedSince: .distantPast)
+    }
 
     @MainActor func signOut() async {
         page = nil

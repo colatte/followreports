@@ -1840,6 +1840,81 @@
           }
         }
       }
+    },
+    "people.leftOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Instagram counts %(count)lld more follower than it listed. They may appear here by mistake."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Instagram counts %(count)lld more followers than it listed. Some may appear here by mistake."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "O Instagram conta %(count)lld seguidor a mais do que listou. Essa pessoa pode aparecer aqui por engano."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "O Instagram conta %(count)lld seguidores a mais do que listou. Alguns podem aparecer aqui por engano."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings.anotherAccount.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ll sign out of Instagram here. Your lists and history stay on this iPhone for when you sign in again."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua sessão do Instagram será finalizada aqui. Suas listas e seu histórico ficam neste iPhone para quando você entrar de novo."
+          }
+        }
+      }
+    },
+    "failure.unreadableAnswer.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instagram’s page didn’t load as expected. It may have changed, and this app may need an update. Try again later."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A página do Instagram não carregou como esperado. Ela pode ter mudado, e este app pode precisar de uma atualização. Tente novamente mais tarde."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

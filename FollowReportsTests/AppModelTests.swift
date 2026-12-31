@@ -107,6 +107,15 @@ import Testing
         #expect(relaunched.archive != nil)
     }
 
+    @Test func anAnswerThatMakesNoSenseIsNotExplainedByItsStatus() {
+        func detail(_ status: Int) -> LocalizedStringResource {
+            ReadingFailure.reading(.instagram(.unexpectedResponse(status: status))).detail
+        }
+        #expect(detail(200) == .failureUnreadableAnswerDetail)
+        #expect(detail(0) == .failureUnreadableAnswerDetail)
+        #expect(detail(500) == .failureUnexpectedDetail(status: 500))
+    }
+
     @Test func offlineIsTriedAgainOnReturn() async {
         let source = source(0..<3)
         await source.set(failure: .unreachable)
