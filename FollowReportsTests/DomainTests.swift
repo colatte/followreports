@@ -94,6 +94,25 @@ import Testing
         #expect(PeopleGroup.notFollowingBack.note(in: whole) == nil)
     }
 
+    /// The count stays the same when one person comes back to the list and another drops out of it.
+    @Test func missingPersonIsDoubtfulWhenSomeoneElseTookTheirPlace() {
+        // Follower 5 was left out of the first list, and then 0 is.
+        var neverListed = AccountArchive(account: .fixture(followers: 6), firstReading: .fixture(followers: 0..<5))
+        neverListed.record(.fixture(followers: 1..<6), for: .fixture(followers: 6))
+        #expect(neverListed.profiles(.lost, since: .distantPast).isEmpty)
+
+        // Follower 0 is waiting to be confirmed and comes back, and then 4 is missing.
+        var waiting = AccountArchive(account: .fixture(followers: 5), firstReading: .fixture(followers: 0..<5))
+        waiting.record(.fixture(followers: 1..<5), for: .fixture(followers: 5))
+        waiting.record(.fixture(followers: 0..<4), for: .fixture(followers: 5))
+        #expect(waiting.changes.isEmpty)
+        waiting.record(
+            .fixture(followers: 0..<4, at: .distantPast + AccountArchive.confirmedAfter),
+            for: .fixture(followers: 5)
+        )
+        #expect(waiting.changes.map(\.profile.id) == ["4"])
+    }
+
     @Test func lossThatInstagramsCountConfirmsIsReportedAtOnce() {
         // One person was already left out of the first list; that alone raises no doubt.
         var archive = AccountArchive(account: .fixture(followers: 6), firstReading: .fixture(followers: 0..<5))
