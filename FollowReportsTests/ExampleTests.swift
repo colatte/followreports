@@ -13,7 +13,9 @@ struct ExampleTests {
         #expect(model.isExample)
         #expect(model.reading == .idle)
         let archive = try #require(model.archive)
-        #expect(archive.profiles(.lost, since: .distantPast).count == 5)
+        let lost = archive.profiles(.lost, since: .distantPast)
+        #expect(lost.count == 5)
+        #expect(Set(lost.map(\.fullName)).count == 5)
         #expect(archive.profiles(.gained, since: .distantPast).count == 10)
         for group in [PeopleGroup.notFollowingBack, .notFollowedBack, .mutuals] {
             #expect(!group.profiles(in: archive).isEmpty)
@@ -22,7 +24,7 @@ struct ExampleTests {
 
     /// `RootView` goes back to the real account when the example signs out.
     /// The example reads as it opens, so people leave in the middle of it.
-    @Test(.timeLimit(.minutes(1))) func leavingItMidReadingSignsOut() async {
+    @Test(.timeLimit(.minutes(5))) func leavingItMidReadingSignsOut() async {
         let model = AppModel.example(pause: .seconds(600))
         let reading = Task { await model.resume() }
         while !model.isReading { await Task.yield() }

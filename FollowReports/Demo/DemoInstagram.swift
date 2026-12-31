@@ -42,7 +42,7 @@ actor DemoInstagramSource: InstagramSource {
     static var lastWeek: Snapshot {
         Snapshot(
             takenAt: .now.addingTimeInterval(-6 * 24 * 60 * 60),
-            followers: people(0..<234) + people(303..<304),
+            followers: people(0..<234) + people(304..<305),
             following: people(100..<280)
         )
     }
@@ -106,7 +106,7 @@ actor DemoArchiveStore: ArchiveStore {
 extension AppModel {
     /// What the welcome screen offers. Its source, store and pause are its own, so it
     /// never touches a session or a list that is really on the phone.
-    static func example(pause: Duration = .seconds(1)) -> AppModel {
+    static func example(pause: Duration = .milliseconds(200)) -> AppModel {
         let source = DemoInstagramSource()
         return AppModel(
             source: source,
