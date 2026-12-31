@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WelcomeView: View {
     @State private var isSigningIn = false
+    let showExample: () -> Void
 
     var body: some View {
         // The words always fit whole: a short screen gets a smaller preview, and
@@ -10,9 +11,12 @@ struct WelcomeView: View {
             page { WelcomePreview(showsAccount: true) }
             page { WelcomePreview(showsAccount: false) }
             panel {
-                ScrollView { words }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .safeAreaBar(edge: .bottom) { actions }
+                ScrollView {
+                    words
+                    notice
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .safeAreaBar(edge: .bottom) { actions }
             }
         }
         .background {
@@ -32,6 +36,7 @@ struct WelcomeView: View {
                 VStack(spacing: 0) {
                     words
                     Spacer(minLength: 0)
+                    notice
                     actions
                 }
             }
@@ -61,14 +66,21 @@ struct WelcomeView: View {
         .padding(.bottom, 16)
     }
 
+    private var notice: some View {
+        VStack(spacing: 6) {
+            Text(.welcomeRisk).foregroundStyle(.secondary)
+            PrivacyPolicyLink()
+        }
+        .font(.footnote)
+        .fixedSize(horizontal: false, vertical: true)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 8)
+    }
+
     private var actions: some View {
         VStack(spacing: 14) {
-            Text(.welcomeRisk)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            PrivacyPolicyLink().font(.footnote)
             Button {
                 isSigningIn = true
             } label: {
@@ -79,7 +91,12 @@ struct WelcomeView: View {
             .buttonStyle(.glassProminent)
             .tint(Color(.brand))
             .controlSize(.extraLarge)
+            Button(.welcomeExample, action: showExample).font(.headline)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .multilineTextAlignment(.center)
+        // They stay on screen while the words scroll, so they cannot take all of it.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
     }

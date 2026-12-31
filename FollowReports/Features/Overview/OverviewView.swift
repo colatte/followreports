@@ -13,6 +13,7 @@ struct OverviewView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     AccountHeader(account: archive.account, pull: pull).padding(.vertical, 10)
+                    if model.isExample { ExampleCard() }
                     if case .failed(let failure) = model.reading { FailureCard(failure: failure) }
                     changes
                     people
@@ -154,6 +155,19 @@ private struct GroupRow: View {
         .padding(.vertical, Self.inset)
         .animation(.smooth, value: profiles)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Nobody should take these people for their own followers.
+private struct ExampleCard: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Card {
+            Label(.exampleTitle, systemImage: "theatermasks").font(.headline)
+            Text(.exampleDetail).font(.subheadline).foregroundStyle(.secondary)
+            Button(.exampleLeave) { Task { await model.useAnotherAccount() } }.buttonStyle(.bordered)
+        }
     }
 }
 
