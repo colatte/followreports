@@ -10,7 +10,7 @@ See who follows and unfollows you on Instagram, on your iPhone and nowhere else.
 
 - **No server.** Lists and history are kept in a file on the device, encrypted
   while it is locked and left out of backups. The app never writes the photos in
-  your lists to disk, and clears what Instagram's page cached when a reading ends.
+  your lists to disk, and keeps the lists out of the browser's cache.
 - **No password.** You sign in on Instagram's own page. The app never reads the
   password. It checks that a session cookie exists, and never keeps or sends it.
 - **Read-only.** There is no code here to follow, unfollow or post.

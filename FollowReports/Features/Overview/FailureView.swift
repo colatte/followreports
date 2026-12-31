@@ -16,10 +16,7 @@ extension ReadingFailure {
         case .reading(.instagram(.verificationRequired)): .failureVerificationDetail
         case .reading(.instagram(.rateLimited)): .failureRateLimitedDetail
         case .reading(.instagram(.unreachable)), .reading(.cancelled): .failureUnreachableDetail
-        // An answer that came through but made no sense: a status would explain nothing.
-        case .reading(.instagram(.unexpectedResponse(status: 0))),
-            .reading(.instagram(.unexpectedResponse(status: 200))):
-            .failureUnreadableAnswerDetail
+        case .reading(.instagram(.unreadableAnswer)): .failureUnreadableAnswerDetail
         case .reading(.instagram(.unexpectedResponse(let status))): .failureUnexpectedDetail(status: status)
         case .reading(.incomplete(_, let read, let expected)):
             .failureIncompleteDetail(read: read, expected: expected)

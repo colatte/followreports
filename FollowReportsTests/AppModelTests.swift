@@ -89,7 +89,7 @@ import Testing
         #expect(await source.pageRequests == 0)
     }
 
-    @Test(arguments: [InstagramError.verificationRequired, .unexpectedResponse(status: 500)])
+    @Test(arguments: [InstagramError.verificationRequired, .unreadableAnswer, .unexpectedResponse(status: 500)])
     func otherRefusalsHoldTheAppButNotThePerson(error: InstagramError) async {
         let refused = source(0..<3)
         await refused.set(failure: error)
@@ -105,15 +105,6 @@ import Testing
         await relaunched.refresh()
         #expect(relaunched.reading == .idle)
         #expect(relaunched.archive != nil)
-    }
-
-    @Test func anAnswerThatMakesNoSenseIsNotExplainedByItsStatus() {
-        func detail(_ status: Int) -> LocalizedStringResource {
-            ReadingFailure.reading(.instagram(.unexpectedResponse(status: status))).detail
-        }
-        #expect(detail(200) == .failureUnreadableAnswerDetail)
-        #expect(detail(0) == .failureUnreadableAnswerDetail)
-        #expect(detail(500) == .failureUnexpectedDetail(status: 500))
     }
 
     @Test func offlineIsTriedAgainOnReturn() async {
