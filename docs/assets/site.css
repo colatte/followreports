@@ -36,6 +36,8 @@ a{color:var(--accent);text-underline-offset:3px}
 .hero{padding-top:clamp(36px,6vw,72px);text-align:center}
 .hero .lead{margin-inline:auto;color:#F3EDFF;font-weight:500}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 26px;margin-top:30px}
+.center{text-align:center}
+.center .lead{margin-inline:auto}
 .btn{display:inline-block;padding:14px 26px;border-radius:999px;background:#fff;color:var(--violet)!important;font-weight:600;text-decoration:none;transition:transform .25s var(--ease)}
 .btn:hover{transform:translateY(-2px)}
 .btn:active{transform:scale(.97)}
@@ -102,7 +104,7 @@ section{padding-top:clamp(76px,10vw,136px)}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq p{max-width:42em;padding-bottom:24px;color:var(--ink-2)}
 
-footer{background:var(--ground);padding:0 0 calc(34px + env(safe-area-inset-bottom));font-size:14px;color:var(--ink-2)}
+footer{position:relative;z-index:3;background:var(--ground);padding:0 0 calc(34px + env(safe-area-inset-bottom));font-size:14px;color:var(--ink-2)}
 footer .wrap>div{display:flex;flex-wrap:wrap;gap:10px 24px;padding-top:24px;border-top:1px solid var(--line)}
 footer a{color:inherit}
 footer .by{margin-left:auto}
