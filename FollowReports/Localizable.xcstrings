@@ -1881,6 +1881,40 @@
           }
         }
       }
+    },
+    "settings.anotherAccount.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ll sign out of Instagram here. Your lists and history stay on this iPhone for when you sign in again."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua sessão do Instagram será finalizada aqui. Suas listas e seu histórico ficam neste iPhone para quando você entrar de novo."
+          }
+        }
+      }
+    },
+    "failure.unreadableAnswer.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instagram’s page didn’t load as expected. It may have changed, and this app may need an update. Try again later."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A página do Instagram não carregou como esperado. Ela pode ter mudado, e este app pode precisar de uma atualização. Tente novamente mais tarde."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
