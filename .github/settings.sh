@@ -38,3 +38,9 @@ gh api --silent -X PATCH "repos/$repo" --input - <<'JSON'
   }
 }
 JSON
+
+# The site and the privacy policy, from docs/. PUT only changes a site that
+# already exists, and POST only creates one.
+site='{ "source": { "branch": "main", "path": "/docs" } }'
+echo "$site" | gh api --silent -X PUT "repos/$repo/pages" --input - 2>/dev/null ||
+  echo "$site" | gh api --silent -X POST "repos/$repo/pages" --input -
