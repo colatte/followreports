@@ -11,7 +11,7 @@ change that breaks one of these is not accepted, however useful.
 
 ## Before a pull request
 
-You need Xcode 27. CI runs these same checks, and then a Release build:
+[HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) explains a reading and the demo. You need Xcode 27. CI runs these same checks, and then a Release build:
 
 ```bash
 xcrun swift-format lint -s -r -p FollowReports FollowReportsTests
