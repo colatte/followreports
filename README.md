@@ -182,7 +182,7 @@ app without an Instagram account, add `-demo` to the scheme's launch arguments.
 
 ## License and thanks
 
-Copyright © 2026 Victor, under Colatte. Follow Reports is free software under the
+Copyright © 2026 Colatte. Follow Reports is free software under the
 **GNU General Public License v3.0**; see [LICENSE](LICENSE).
 
 The photos in `FollowReports/DesignSystem/Portraits` are not covered by it. They
