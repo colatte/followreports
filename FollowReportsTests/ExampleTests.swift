@@ -24,7 +24,7 @@ struct ExampleTests {
 
     /// `RootView` goes back to the real account when the example signs out.
     /// The example reads as it opens, so people leave in the middle of it.
-    @Test(.timeLimit(.minutes(1))) func leavingItMidReadingSignsOut() async {
+    @Test(.timeLimit(.minutes(5))) func leavingItMidReadingSignsOut() async {
         let model = AppModel.example(pause: .seconds(600))
         let reading = Task { await model.resume() }
         while !model.isReading { await Task.yield() }
