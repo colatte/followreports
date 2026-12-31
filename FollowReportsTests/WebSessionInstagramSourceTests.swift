@@ -37,22 +37,25 @@ import WebKit
     }
 
     /// The real store keeps what the site lets it cache, and that may be the lists.
-    @Test(.timeLimit(.minutes(1))) func endingAReadingLeavesNothingInTheDiskCache() async throws {
+    @Test(.timeLimit(.minutes(3))) func endingAReadingLeavesNothingInTheDiskCache() async throws {
         let server = try await LocalServer(answers: [
             "/": "<html></html>",
             "/api/v1/friendships/7/followers/": #"{"users":[{"pk":"8","username":"bia"}]}"#,
         ])
         defer { server.stop() }
-        let storeID = UUID()
-        let store = WKWebsiteDataStore(forIdentifier: storeID)
+        let store = WKWebsiteDataStore(forIdentifier: UUID())
         var configuration = WebPage.Configuration()
         configuration.websiteDataStore = store
         let source = WebSessionInstagramSource(home: server.home, configuration: configuration)
         func cached() async -> Int { await store.dataRecords(ofTypes: [WKWebsiteDataTypeDiskCache]).count }
 
-        _ = try await source.page(of: .followers, accountID: "7", after: nil)
-        // Written a moment after the answer; without this the check below would prove nothing.
-        while await cached() == 0 { try await Task.sleep(for: .milliseconds(100)) }
+        // WebKit writes about a second after the answer. Asking again keeps one write
+        // that never comes from hanging the test.
+        for attempt in 0..<10 where await cached() == 0 {
+            _ = try await source.page(of: .followers, accountID: "7", after: String(attempt))
+            try await Task.sleep(for: .seconds(2))
+        }
+        try #require(await cached() > 0, "WebKit cached nothing, so the check below would prove nothing")
         await source.endReading()
         #expect(await cached() == 0)
     }

@@ -33,11 +33,13 @@ jobs:
       - name: Format
         run: xcrun swift-format lint -s -r -p FollowReports FollowReportsTests
 
+      # One at a time: together, the tests that open web pages starve a slow runner.
       - name: Test
         run: >
           xcodebuild test
           -project FollowReports.xcodeproj -scheme FollowReports
           -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+          -parallel-testing-enabled NO
 
       # The demo is `#if DEBUG`: only a Release build shows what people will run.
       - name: Release build
