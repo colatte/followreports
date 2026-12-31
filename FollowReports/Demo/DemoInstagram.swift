@@ -9,24 +9,35 @@ actor DemoInstagramSource: InstagramSource {
 
     init(failure: String? = nil) { self.failure = failure }
 
-    private static let names = [
-        "Marina Duarte", "Caio Bastos", "Lívia Prado", "Theo Nogueira", "Bruna Salles", "Igor Mattos",
-        "Alice Ferraz", "Davi Rezende", "Nina Barros", "Otto Vilela", "Sofia Lacerda", "Ravi Coutinho",
+    private static let firstNames = [
+        "Marina", "Caio", "Lívia", "Theo", "Bruna", "Igor", "Alice", "Davi", "Nina", "Otto", "Sofia", "Ravi",
+    ]
+    /// Enough for nobody to share a full name. The first twelve go with the portraits.
+    private static let lastNames = [
+        "Duarte", "Bastos", "Prado", "Nogueira", "Salles", "Mattos", "Ferraz", "Rezende", "Barros", "Vilela",
+        "Lacerda", "Coutinho", "Moraes", "Teixeira", "Campos", "Freitas", "Andrade", "Siqueira", "Pacheco",
+        "Queiroz", "Rocha", "Tavares", "Monteiro", "Falcão", "Azevedo", "Brandão",
     ]
 
     private static func people(_ range: Range<Int>) -> [Profile] {
         range.map { index in
-            let name = names[index % names.count]
-            let handle = name.lowercased().folding(options: .diacriticInsensitive, locale: nil)
-                .replacingOccurrences(of: " ", with: ".")
+            let first = index % firstNames.count
+            let name = "\(firstNames[first]) \(lastNames[(first + index / firstNames.count) % lastNames.count])"
             return Profile(
                 id: String(index),
-                username: index < names.count ? handle : "\(handle)\(index)",
+                username: handle(name),
                 fullName: name,
-                avatarURL: Bundle.main.url(forResource: handle, withExtension: "jpg"),
+                avatarURL: Bundle.main.url(
+                    forResource: handle("\(firstNames[first]) \(lastNames[first])"),
+                    withExtension: "jpg"
+                ),
                 isVerified: index % 9 == 0
             )
         }
+    }
+
+    private static func handle(_ name: String) -> String {
+        name.lowercased().folding(options: .diacriticInsensitive, locale: nil).replacingOccurrences(of: " ", with: ".")
     }
 
     static let account = Account(

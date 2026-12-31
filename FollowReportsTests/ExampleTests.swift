@@ -17,6 +17,9 @@ struct ExampleTests {
         #expect(lost.count == 5)
         #expect(Set(lost.map(\.fullName)).count == 5)
         #expect(archive.profiles(.gained, since: .distantPast).count == 10)
+        let everyone = Set(archive.latest.followers + archive.latest.following)
+        #expect(Set(everyone.map(\.username)).count == everyone.count)
+        #expect(!everyone.contains { $0.username.contains(where: \.isNumber) })
         for group in [PeopleGroup.notFollowingBack, .notFollowedBack, .mutuals] {
             #expect(!group.profiles(in: archive).isEmpty)
         }
